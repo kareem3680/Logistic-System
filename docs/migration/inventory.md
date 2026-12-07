@@ -41,13 +41,13 @@ Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet p
 
 | Method | Path | Legacy auth | Target | Status |
 | --- | --- | --- | --- | --- |
-| GET | /drivers | admin, employee | `fleet/drivers` | planned |
-| POST | /drivers | admin | `fleet/drivers` | planned |
-| GET | /drivers/:id | admin, employee | `fleet/drivers` | planned |
-| PATCH | /drivers/:id | admin (multipart PDFs) | `fleet/drivers` | planned |
-| DELETE | /drivers/:id | admin | `fleet/drivers` | planned |
-| GET, POST | /trucks | GET admin, employee; POST admin | `fleet/trucks` | planned |
-| GET, PATCH, DELETE | /trucks/:id | GET admin, employee; others admin | `fleet/trucks` | planned |
+| GET | /drivers | admin, employee | `fleet/drivers` | ported |
+| POST | /drivers | admin | `fleet/drivers` | ported |
+| GET | /drivers/:id | admin, employee | `fleet/drivers` | ported |
+| PATCH | /drivers/:id | admin (multipart PDFs) | `fleet/drivers` | ported |
+| DELETE | /drivers/:id | admin | `fleet/drivers` | ported |
+| GET, POST | /trucks | GET admin, employee; POST admin | `fleet/trucks` | ported |
+| GET, PATCH, DELETE | /trucks/:id | GET admin, employee; others admin | `fleet/trucks` | ported |
 | GET, POST | /maintenances | admin | `fleet/maintenance` | planned |
 | GET, PATCH, DELETE | /maintenances/:id | admin | `fleet/maintenance` | planned |
 | GET | /service-centers | any signed-in company user | `fleet/service-centers` | planned |
@@ -61,17 +61,17 @@ Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet p
 
 | Method | Path | Legacy auth | Target | Status |
 | --- | --- | --- | --- | --- |
-| GET | /loads | admin, employee | `dispatch/loads` | planned |
-| POST | /loads | admin, employee (multipart PDFs) | `dispatch/loads` | planned |
-| PATCH | /loads/status/:id | admin, employee | `dispatch/loads` | planned |
-| PATCH | /loads/update/:id | admin, employee (multipart PDFs) | `dispatch/loads` | planned |
-| POST, GET | /comments/:loadId | admin, employee, driver | `dispatch/comments` | planned |
-| PATCH, DELETE | /comments/:loadId/:commentId | admin, employee, driver | `dispatch/comments` | planned |
-| GET, POST | /settings | admin | `dispatch/settings` | planned |
-| PATCH | /settings/:id | admin | `dispatch/settings` | planned |
-| GET | /summary/truck | admin | `dispatch/summary` | planned |
-| GET | /summary/truck/:id | admin | `dispatch/summary` | planned |
-| GET | /summary/driver/:id | admin | `dispatch/summary` | planned |
+| GET | /loads | admin, employee | `dispatch/loads` | ported |
+| POST | /loads | admin, employee (multipart PDFs) | `dispatch/loads` | ported |
+| PATCH | /loads/status/:id | admin, employee | `dispatch/loads` | ported |
+| PATCH | /loads/update/:id | admin, employee (multipart PDFs) | `dispatch/loads` | ported |
+| POST, GET | /comments/:loadId | admin, employee, driver | `dispatch/comments` | ported |
+| PATCH, DELETE | /comments/:loadId/:commentId | admin, employee, driver | `dispatch/comments` | ported |
+| GET, POST | /settings | admin | `dispatch/settings` | ported |
+| PATCH | /settings/:id | admin | `dispatch/settings` | ported |
+| GET | /summary/truck | admin | `dispatch/summary` | ported |
+| GET | /summary/truck/:id | admin | `dispatch/summary` | ported |
+| GET | /summary/driver/:id | admin | `dispatch/summary` | ported |
 
 ### Driver portal (`driverDashboard` → `src/modules/driver-portal`)
 
@@ -92,30 +92,30 @@ Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet p
 
 | Method | Path | Legacy auth | Target | Status |
 | --- | --- | --- | --- | --- |
-| GET, POST | /customers | admin, employee | `crm/customers` | planned |
-| GET, PATCH, DELETE | /customers/:id | admin, employee | `crm/customers` | planned |
-| POST | /job-applications | public (multipart PDFs) | `crm/job-applications` | planned |
-| GET | /job-applications | admin | `crm/job-applications` | planned |
-| PATCH | /job-applications/status/:id | admin | `crm/job-applications` | planned |
+| GET, POST | /customers | admin, employee | `crm/customers` | ported |
+| GET, PATCH, DELETE | /customers/:id | admin, employee | `crm/customers` | ported |
+| POST | /job-applications | public (JSON, `cvLink` URL; throttled 5/min) | `crm/job-applications` | ported |
+| GET | /job-applications | admin | `crm/job-applications` | ported (super-admin only, see equivalence) |
+| PATCH | /job-applications/status/:id | admin | `crm/job-applications` | ported (super-admin only, see equivalence) |
 
 ### Workspace (`uiSetting` → `src/modules/workspace`)
 
 | Method | Path | Legacy auth | Target | Status |
 | --- | --- | --- | --- | --- |
-| GET | /ui-settings/palette | any signed-in company user | `workspace/palettes` | planned |
-| POST | /ui-settings/palette | admin | `workspace/palettes` | planned |
-| GET | /ui-settings/palette/:id | any signed-in company user | `workspace/palettes` | planned |
-| PATCH, DELETE | /ui-settings/palette/:id | admin | `workspace/palettes` | planned |
+| GET | /ui-settings/palette | any signed-in company user | `workspace/palettes` | ported |
+| POST | /ui-settings/palette | admin | `workspace/palettes` | ported |
+| GET | /ui-settings/palette/:id | any signed-in company user | `workspace/palettes` | ported |
+| PATCH, DELETE | /ui-settings/palette/:id | admin | `workspace/palettes` | ported |
 
 ### Communication (`notifications`, `conv` → `src/modules/communication`)
 
 | Method | Path | Legacy auth | Target | Status |
 | --- | --- | --- | --- | --- |
-| GET | /notifications | any signed-in company user | `communication/notifications` | planned |
-| POST | /notifications | admin | `communication/notifications` | planned |
-| POST | /notifications/send | admin | `communication/notifications` | planned |
-| PATCH | /notifications/mark/:id | any signed-in company user | `communication/notifications` | planned |
-| PATCH | /notifications/mark-all | any signed-in company user | `communication/notifications` | planned |
+| GET | /notifications | any signed-in company user | `communication/notifications` | ported |
+| POST | /notifications | admin | `communication/notifications` | ported |
+| POST | /notifications/send | admin | `communication/notifications` | ported (socket delivery waits for the gateway: event `notification.created`) |
+| PATCH | /notifications/mark/:id | any signed-in company user | `communication/notifications` | ported |
+| PATCH | /notifications/mark-all | any signed-in company user | `communication/notifications` | ported |
 | POST | /chat/conversations/start | any signed-in company user | `communication/chat` | planned |
 | GET | /chat/conversations | any signed-in company user | `communication/chat` | planned |
 | POST | /chat/messages/:id | any signed-in company user | `communication/chat` | planned |
@@ -171,8 +171,8 @@ maintenances and summaries) is reproduced in each NestJS repository with the sam
 | MongoDB | `config/dataBase.js` (mongoose) | `@nestjs/mongoose` in `shared/database` | ported |
 | Redis | `config/redisClient.js`, `utils/cache.js` | `shared/cache` (`RedisService`, `CacheService`), `@nestjs/locks` store | ported |
 | Email (Brevo HTTP API) | `utils/sendEmail.js` (axios) | `@nestjs/mail` with `BrevoMailTransport` (`shared/email`) | ported |
-| Google Drive (driver/load/job application PDFs) | `utils/googleDrive.js` (googleapis) | planned, with fleet/dispatch/crm | planned |
-| Firebase Cloud Messaging | `utils/firebase.js`, `utils/fcm.js` | planned, with notifications | planned |
+| Google Drive (driver and load PDFs) | `utils/googleDrive.js` (googleapis) | `GoogleDriveService` in `shared/storage` (googleapis ^164, the legacy major) | ported (drivers, loads) |
+| Firebase Cloud Messaging | `utils/firebase.js`, `utils/fcm.js` | `PushService` in `shared/push` (firebase-admin ^13, the legacy major; `sendEach` in batches of 500) | ported; disabled with a warning when `FIREBASE_*` is unset |
 | Socket.IO | `io/` | `@nestjs/websockets` + `@nestjs/platform-socket.io` | planned |
 | Scheduled jobs | `utils/cronJob.js` (node-cron): log cleanup Mondays 16:00; maintenance and time-off reminders daily 10:00 | `@nestjs/schedule` + `@OnOneInstance` | planned (log cleanup dropped: logs go to stdout) |
 | Backups | `scripts/backupToDrive.js` (manual) | not ported (operational script, out of the API) | see equivalence |

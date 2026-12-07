@@ -52,8 +52,13 @@ Installed versions (from `package-lock.json`): Node 26.14, TypeScript 6.0, `@nes
 | Scheduling | docs.nestjs.com/application/task-scheduling | `@nestjs/schedule` | planned |
 | Real-time | docs.nestjs.com/websockets/gateways | `@nestjs/websockets` + Socket.IO adapter | planned |
 | Events | docs.nestjs.com/application/events | `@nestjs/event-emitter` | in-process only, as the legacy code |
+| Transactions | docs.nestjs.com/techniques/mongodb (connection injection) + Mongoose `Connection.transaction` | `TransactionService` in `shared/database` | Load creation and status changes claim/release the driver and truck in one transaction, as the legacy `withTransaction` did. Uploads run before the transaction (Mongoose may retry its callback). |
+| Push notifications | AGENTS.md first-party list (no push package) | `firebase-admin` ^13 behind `PushService` (`shared/push`) | No NestJS package for FCM; the legacy major is kept. Its transitive advisories (uuid, retry-request via google-gax) clear only with firebase-admin 14 (major): see the upgrade plan. |
+| Notification socket delivery | docs.nestjs.com/application/events | `NotificationsService` emits `notification.created` (company, recipient ids, payload); the Socket.IO gateway emits it to `user_<id>` rooms | Keeps notifications independent of the gateway. Until the gateway lands, `/notifications/send` stores and pushes but does not reach sockets. |
 | Observability | docs.nestjs.com (Observe) | `@nestjs/observe`, already in the scaffold | |
 | Tests | docs.nestjs.com/fundamentals/testing | Vitest (the scaffold's runner) | |
+| File storage | docs.nestjs.com/application/file-storage | **Not** `@nestjs/storage`: `GoogleDriveService` over `googleapis` (^164, the major the legacy app used) | Exception to the NestJS-first rule: driver and load PDFs live in Google Drive and clients store the Drive view/download links; `@nestjs/storage` documents local, S3-compatible and in-memory disks only (checked 2026-12-07). Unconfigured Drive answers 503. |
+| Uploads | docs.nestjs.com/techniques/file-upload | `FileFieldsInterceptor` (platform-express, multer) subclassed as `PdfUploadInterceptor` | Same fields, limits and messages as the legacy multer setup: `documents`/`documentsForDriver`, 2 files each, 5 MB, PDF only. |
 
 ## Deviations from `init-str.yml` and the brief
 
@@ -92,4 +97,41 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 | `limit` | unbounded | capped at 500 | resource exhaustion |
 | Admin user creation | body spread into the user | only the listed fields; company from the caller | mass assignment |
 | bcrypt cost | 8 | 12, upgraded at sign-in | |
+| `GET /job-applications`, `PATCH /job-applications/status/:id` | any company admin | super-admin only | applications have no company: every company's admin could read every applicant's personal data. Kept (decision, 2026-12-07); `companyId` on applications is task 1 in `backlog.md`. |
+| `POST /job-applications` | global limiter only | also 5 requests/min per client | public route that sends an email to the address given |
+| Update bodies (drivers, trucks, customers, palettes) | generic `updateService` spread the body, minus `password`/`role`/`companyId` | only the validated fields | mass assignment (`createdBy`, sequence ids, ...) |
+| Truck `type` | validator accepted flatbed/box/tanker; the model rejected them later | validator matches the model (van, reefer) | the same request was refused either way, now with a validation error |
+| Truck `assignedDriver` in responses | `{}` when the reference was not populated | field omitted | the empty object carried nothing |
+| 5xx `HttpException`s (e.g. 503 storage not configured) | — | their message is shown; unexpected errors stay masked | messages thrown on purpose are client-safe |
+| Summary repair/insurance rates | read `settings` by key from **any** company | the caller's company only | cross-tenant read: another company's rates changed this company's costs |
+| `GET /comments/:loadId` as a driver | any load of the company | only loads assigned to the driver (as adding a comment already required) | drivers read other drivers' loads |
+| Editing or deleting a comment | any role, any comment of the company | drivers: their own comments on their loads; staff: any comment of the company | drivers changed dispatchers' notes |
+| `PATCH /loads/update/:id` body | every field not explicitly refused was assigned (`companyId`, `createdBy`, `comments`, `documents`, ...) | only the listed load fields; `documents` only grow by upload | mass assignment, moving a load to another company, forged document links |
+| Load, comment and status responses | built from the unpopulated document (driver and truck names came out as "undefined") | populated, as the list returns them | bug |
+| Comment notifications | a notification failure failed the request after the comment was saved | logged; the request succeeds | the comment was stored anyway |
+| Notification read state | one shared `status`: the first recipient to read it marked it read for everyone addressed (role notifications) | per-reader `readBy`; documents already marked `read` stay read for all | one user's action changed what others saw |
+| Notification `from` | `POST /notifications` took `from` from the body | always the caller | forged sender |
+| `POST /notifications/send` with a `toUser` outside the company | stored, silently not delivered | 404, as `POST /notifications` already answered | consistent recipient check |
+| `toRole` | any strings | `admin`, `employee`, `driver` | a role nobody has stored an unreachable notification |
+| Notification responses after create/mark | `from` and `toUser` came out as the string "undefined" (unpopulated) | populated names, as the list returns them | bug |
+| Push to a user both addressed and in an addressed role | sent twice | once per token | duplicates |
+| FCM failures | every failed token was removed, transient errors included | only tokens FCM reports as unregistered or invalid are removed | an FCM outage wiped every token |
 | Notifications | added index `{ companyId, createdAt }` | | retention job and lists |
+
+## Known limitations kept from the legacy schema
+
+Not changed during the port, to avoid a live index migration (decision, 2026-12-07); tracked as task 2 in
+`backlog.md`:
+
+- `trucks.plateNumber`, `customers.email`, `drivers.email` and `drivers.licenseNumber` are unique across **all**
+  companies. A company creating a value another company already uses gets 409 (the body reveals nothing else;
+  `test/isolation/fleet-crm.e2e-spec.ts`). Per-company uniqueness would need `{ field, companyId }` indexes.
+- `drivers.email` is `unique` without `sparse`, so only one driver in the whole database can have no email.
+- `loads.loadId` has a global unique index besides `{ loadId, companyId }`: two companies cannot use the same load
+  number (409).
+- Truck summaries filter loads by `createdAt` between `new Date(from)` and `new Date(to)` (midnight, so the `to` day
+  is excluded when only a date is given); the driver summary uses `deliveredAt` over whole UTC days. Kept as the
+  legacy reports computed them.
+- Activating a palette switches the others off in a separate write (as the legacy code did); two concurrent
+  activations in one company can leave two active palettes. MongoDB transactions would need a replica set in
+  every environment.
