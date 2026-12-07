@@ -57,7 +57,7 @@ export class TrucksRepository {
     @InjectModel(MODEL.Truck) private readonly trucks: Model<Truck>,
   ) {}
 
-  list(companyId: string, query: ListQuery) {
+  async list(companyId: string, query: ListQuery) {
     return findPaginated<Truck>(
       this.trucks,
       query,
@@ -78,7 +78,7 @@ export class TrucksRepository {
     return { total, available, busy, inactive };
   }
 
-  findInCompany(id: string, companyId: string) {
+  async findInCompany(id: string, companyId: string) {
     return this.trucks
       .findOne({ _id: id, companyId: oid(companyId) })
       .populate(POPULATE)
@@ -123,7 +123,7 @@ export class TrucksRepository {
     return truck.toObject();
   }
 
-  update(
+  async update(
     id: string,
     companyId: string,
     changes: TruckChanges,
@@ -145,7 +145,7 @@ export class TrucksRepository {
   }
 
   /** Marks an available truck busy with a driver, atomically; null when the truck is not available in the company. */
-  claim(
+  async claim(
     id: string,
     companyId: string,
     driverId: string,
@@ -194,7 +194,7 @@ export class TrucksRepository {
   }
 
   /** The truck with its driver's pay details, for the truck summary. */
-  findForSummary(id: string, companyId: string) {
+  async findForSummary(id: string, companyId: string) {
     return this.trucks
       .findOne({ _id: oid(id), companyId: oid(companyId) })
       .populate({
@@ -204,7 +204,7 @@ export class TrucksRepository {
       .lean<Truck>();
   }
 
-  listForSummary(companyId: string) {
+  async listForSummary(companyId: string) {
     return this.trucks
       .find({ companyId: oid(companyId) })
       .select('truckId plateNumber fuelPerMile source')

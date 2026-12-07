@@ -43,13 +43,13 @@ export class PalettesRepository {
     @InjectModel(MODEL.Palette) private readonly palettes: Model<Palette>,
   ) {}
 
-  list(companyId: string, query: ListQuery) {
+  async list(companyId: string, query: ListQuery) {
     return findPaginated<Palette>(this.palettes, query, PALETTE_LIST, {
       companyId: oid(companyId),
     });
   }
 
-  findInCompany(id: string, companyId: string) {
+  async findInCompany(id: string, companyId: string) {
     return this.palettes
       .findOne({ _id: id, companyId: oid(companyId) })
       .lean<Palette>();
@@ -91,7 +91,7 @@ export class PalettesRepository {
     return palette.toObject();
   }
 
-  update(
+  async update(
     id: string,
     companyId: string,
     changes: PaletteChanges,

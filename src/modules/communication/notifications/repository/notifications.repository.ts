@@ -77,7 +77,7 @@ export class NotificationsRepository {
     return notification.toObject();
   }
 
-  findPopulated(id: Types.ObjectId | string) {
+  async findPopulated(id: Types.ObjectId | string) {
     return this.notifications
       .findById(id)
       .populate(PEOPLE)
@@ -85,7 +85,7 @@ export class NotificationsRepository {
   }
 
   /** `status=read|unread` is answered per reader; every other filter comes from the list spec. */
-  list(reader: Reader, query: ListQuery) {
+  async list(reader: Reader, query: ListQuery) {
     const { status, ...rest } = query;
     const wanted = Array.isArray(status) ? status[0] : status;
     const scope: FilterQuery<Notification> =
@@ -103,7 +103,7 @@ export class NotificationsRepository {
     );
   }
 
-  markRead(id: string, reader: Reader) {
+  async markRead(id: string, reader: Reader) {
     return this.notifications
       .findOneAndUpdate(
         { $and: [{ _id: oid(id) }, addressedTo(reader)] },

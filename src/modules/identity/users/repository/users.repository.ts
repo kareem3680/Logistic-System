@@ -62,33 +62,33 @@ const oid = (id: string) => new Types.ObjectId(id);
 export class UsersRepository {
   constructor(@InjectModel(MODEL.User) private readonly users: Model<User>) {}
 
-  findById(id: string) {
+  async findById(id: string) {
     return this.users.findById(id).lean<User>();
   }
 
-  findInCompany(id: string, companyId: string) {
+  async findInCompany(id: string, companyId: string) {
     return this.users
       .findOne({ _id: id, companyId: oid(companyId) })
       .lean<User>();
   }
 
   /** The fields the token check needs, loaded on every authenticated request. */
-  findAuthState(id: string) {
+  async findAuthState(id: string) {
     return this.users
       .findById(id)
       .select('name email role companyId active changedPasswordAt jobId')
       .lean<User>();
   }
 
-  findWithPassword(email: string) {
+  async findWithPassword(email: string) {
     return this.users.findOne({ email }).select('+password').lean<User>();
   }
 
-  findPasswordHash(id: string) {
+  async findPasswordHash(id: string) {
     return this.users.findById(id).select('+password').lean<User>();
   }
 
-  findWithResetState(email: string) {
+  async findWithResetState(email: string) {
     return this.users.findOne({ email }).select(RESET_FIELDS).lean<User>();
   }
 
@@ -168,7 +168,7 @@ export class UsersRepository {
   }
 
   /** Changes a company user's role; super-admins are never matched. */
-  updateRole(
+  async updateRole(
     id: string,
     companyId: string,
     changes: Pick<User, 'role'> & Partial<Pick<User, 'position'>>,
@@ -182,7 +182,7 @@ export class UsersRepository {
       .lean<User>();
   }
 
-  setActive(id: string, companyId: string, active: boolean) {
+  async setActive(id: string, companyId: string, active: boolean) {
     return this.users
       .findOneAndUpdate(
         { _id: id, companyId: oid(companyId) },
@@ -192,7 +192,7 @@ export class UsersRepository {
       .lean<User>();
   }
 
-  updateProfile(
+  async updateProfile(
     id: string,
     changes: Partial<Pick<User, 'name' | 'email' | 'phone'>>,
   ) {
@@ -205,7 +205,7 @@ export class UsersRepository {
       .lean<User>();
   }
 
-  list(companyId: string, query: ListQuery) {
+  async list(companyId: string, query: ListQuery) {
     return findPaginated<User>(this.users, query, USER_LIST, {
       companyId: oid(companyId),
     });
@@ -222,7 +222,7 @@ export class UsersRepository {
     return { total, drivers, admins, employee };
   }
 
-  countInCompany(companyId: Types.ObjectId): Promise<number> {
+  async countInCompany(companyId: Types.ObjectId): Promise<number> {
     return this.users.countDocuments({ companyId });
   }
 
@@ -248,7 +248,7 @@ export class UsersRepository {
   }
 
   /** How many of these ids are users of the company. */
-  countInCompanyByIds(
+  async countInCompanyByIds(
     ids: readonly string[],
     companyId: string,
   ): Promise<number> {
@@ -259,7 +259,7 @@ export class UsersRepository {
   }
 
   /** The company's active users addressed by id or by role, with their push tokens. */
-  recipients(
+  async recipients(
     companyId: string,
     ids: readonly string[],
     roles: readonly string[],

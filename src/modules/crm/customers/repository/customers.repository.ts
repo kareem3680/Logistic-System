@@ -40,7 +40,7 @@ export class CustomersRepository {
     @InjectModel(MODEL.Customer) private readonly customers: Model<Customer>,
   ) {}
 
-  list(companyId: string, query: ListQuery) {
+  async list(companyId: string, query: ListQuery) {
     return findPaginated<Customer>(
       this.customers,
       query,
@@ -60,7 +60,7 @@ export class CustomersRepository {
     return { total, shipper, receiver };
   }
 
-  findInCompany(id: string, companyId: string) {
+  async findInCompany(id: string, companyId: string) {
     return this.customers
       .findOne({ _id: id, companyId: oid(companyId) })
       .populate(AUDIT)
@@ -100,7 +100,7 @@ export class CustomersRepository {
     return customer.toObject();
   }
 
-  update(
+  async update(
     id: string,
     companyId: string,
     changes: CustomerChanges,

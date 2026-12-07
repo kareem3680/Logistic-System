@@ -13,11 +13,11 @@ export class SettingsRepository {
     @InjectModel(MODEL.Setting) private readonly settings: Model<Setting>,
   ) {}
 
-  findAll(companyId: string) {
+  async findAll(companyId: string) {
     return this.settings.find({ companyId: oid(companyId) }).lean<Setting[]>();
   }
 
-  findByKeys(companyId: string, keys: readonly string[]) {
+  async findByKeys(companyId: string, keys: readonly string[]) {
     return this.settings
       .find({ companyId: oid(companyId), key: { $in: keys } })
       .lean<Setting[]>();
@@ -40,7 +40,7 @@ export class SettingsRepository {
     return setting.toObject();
   }
 
-  setValue(id: string, value: number, companyId: string) {
+  async setValue(id: string, value: number, companyId: string) {
     return this.settings
       .findOneAndUpdate(
         { _id: oid(id), companyId: oid(companyId) },

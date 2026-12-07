@@ -53,14 +53,14 @@ export class CompaniesRepository {
     return this.findById(String(company._id));
   }
 
-  findById(id: string) {
+  async findById(id: string) {
     return this.companies
       .findById(id)
       .populate(AUDIT_FIELDS)
       .lean<CompanyRecord>();
   }
 
-  list(query: ListQuery) {
+  async list(query: ListQuery) {
     return findPaginated<Company, CompanyRecord>(
       this.companies,
       query,
@@ -85,7 +85,7 @@ export class CompaniesRepository {
     }));
   }
 
-  update(
+  async update(
     id: string,
     changes: Partial<Pick<Company, 'name' | 'email' | 'phone'>>,
     updatedBy: string,
@@ -101,7 +101,7 @@ export class CompaniesRepository {
   }
 
   /** Sets `active` only when it differs; null when the company is missing or already in that state. */
-  setActive(id: string, active: boolean) {
+  async setActive(id: string, active: boolean) {
     return this.companies
       .findOneAndUpdate(
         { _id: id, active: { $ne: active } },

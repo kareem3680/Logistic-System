@@ -124,7 +124,7 @@ export class LoadsRepository {
     };
   }
 
-  findInCompany(id: Types.ObjectId | string, companyId: string) {
+  async findInCompany(id: Types.ObjectId | string, companyId: string) {
     return this.loads
       .findOne({
         _id: typeof id === 'string' ? oid(id) : id,
@@ -184,7 +184,7 @@ export class LoadsRepository {
     return load.toObject();
   }
 
-  update(
+  async update(
     id: string,
     companyId: string,
     changes: LoadFields,
@@ -205,7 +205,7 @@ export class LoadsRepository {
       .lean<Load>();
   }
 
-  findAssignment(id: string, companyId: string, session: ClientSession) {
+  async findAssignment(id: string, companyId: string, session: ClientSession) {
     return this.loads
       .findOne({ _id: oid(id), companyId: oid(companyId) })
       .select('loadId status distanceMiles driverId truckId')
@@ -232,7 +232,7 @@ export class LoadsRepository {
   }
 
   /** What comment checks need: the load's driver and each comment's author. */
-  commentContext(id: string, companyId: string) {
+  async commentContext(id: string, companyId: string) {
     return this.loads
       .findOne({ _id: oid(id), companyId: oid(companyId) })
       .select('loadId driverId comments._id comments.addedBy')
@@ -244,7 +244,7 @@ export class LoadsRepository {
       }>();
   }
 
-  findComments(id: string, companyId: string) {
+  async findComments(id: string, companyId: string) {
     return this.loads
       .findOne({ _id: oid(id), companyId: oid(companyId) })
       .select('comments')
@@ -302,7 +302,7 @@ export class LoadsRepository {
   }
 
   /** Delivered loads of the company in a period, by truck or by driver, for the summaries. */
-  delivered(
+  async delivered(
     companyId: string,
     match: { truckId?: string; driverId?: string },
     period: { field: 'createdAt' | 'deliveredAt'; from: Date; to: Date },

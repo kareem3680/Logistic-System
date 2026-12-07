@@ -56,7 +56,7 @@ export class JobApplicationsRepository {
     return application.toObject();
   }
 
-  list(query: ListQuery) {
+  async list(query: ListQuery) {
     return findPaginated<JobApplication>(
       this.applications,
       query,
@@ -66,7 +66,11 @@ export class JobApplicationsRepository {
     );
   }
 
-  setStatus(id: string, status: JobApplication['status'], reviewedBy: string) {
+  async setStatus(
+    id: string,
+    status: JobApplication['status'],
+    reviewedBy: string,
+  ) {
     return this.applications
       .findByIdAndUpdate(
         id,

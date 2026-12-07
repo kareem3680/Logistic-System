@@ -59,7 +59,7 @@ export class DriversRepository {
     @InjectModel(MODEL.Driver) private readonly drivers: Model<Driver>,
   ) {}
 
-  list(companyId: string, query: ListQuery) {
+  async list(companyId: string, query: ListQuery) {
     return findPaginated<Driver>(
       this.drivers,
       query,
@@ -80,7 +80,7 @@ export class DriversRepository {
     return { total, available, busy, inactive };
   }
 
-  findInCompany(id: string, companyId: string) {
+  async findInCompany(id: string, companyId: string) {
     return this.drivers
       .findOne({ _id: id, companyId: oid(companyId) })
       .populate(POPULATE)
@@ -135,7 +135,7 @@ export class DriversRepository {
   }
 
   /** Applies the changes and appends any new documents, in one atomic update. */
-  update(
+  async update(
     id: string,
     companyId: string,
     changes: DriverChanges,
@@ -181,7 +181,7 @@ export class DriversRepository {
   }
 
   /** Marks an available driver busy on a truck, atomically; null when the driver is not available in the company. */
-  claim(
+  async claim(
     id: string,
     companyId: string,
     truckId: string,
