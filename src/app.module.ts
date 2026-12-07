@@ -1,22 +1,55 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
+import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { ValidationPipe } from './common/pipes/validation.pipe.js';
+import { validateEnv } from './config/env.js';
+import { HealthModule } from './health/health.module.js';
+import { AuthModule } from './modules/identity/auth/auth.module.js';
+import { ObserveModule } from './observe.js';
+import { CacheModule } from './shared/cache/cache.module.js';
+import { DatabaseModule } from './shared/database/database.module.js';
+import { EmailModule } from './shared/email/email.module.js';
+import { LocksModule } from './shared/locks/locks.module.js';
+import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
+import { TenantModule } from './shared/tenant/tenant.module.js';
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
     ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
+      appKey: process.env.OBSERVE_APP_KEY ?? '',
+      appSecret: process.env.OBSERVE_APP_SECRET ?? '',
       serviceId: 'api',
+      http: { ignore: ['/health', '/ready'] },
     }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validate: validateEnv,
+    }),
+    DatabaseModule,
+    CacheModule,
+    LocksModule,
+    EmailModule,
+    EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
+    // Authentication before authorization and rate limiting: their global guards read the user it sets.
+    AuthenticationModule.forRoot({}),
+    AuthorizationModule.forRoot(),
+    RateLimitModule,
+    TenantModule,
+    HealthModule,
+    AuthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
+    { provide: APP_PIPE, useClass: ValidationPipe },
+  ],
 })
 export class AppModule {}
