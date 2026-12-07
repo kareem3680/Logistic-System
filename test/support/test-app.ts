@@ -28,12 +28,10 @@ export async function createTestApp(
     .useValue(mail);
   if (!options.throttle) {
     // The throttler's guard is registered with APP_GUARD, so it is switched off through its options.
-    builder = builder
-      .overrideProvider(getOptionsToken())
-      .useValue({
-        throttlers: [{ ttl: 60_000, limit: 100 }],
-        skipIf: () => true,
-      });
+    builder = builder.overrideProvider(getOptionsToken()).useValue({
+      throttlers: [{ ttl: 60_000, limit: 100 }],
+      skipIf: () => true,
+    });
   }
 
   const moduleRef = await builder.compile();

@@ -1,15 +1,173 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types, type Model } from 'mongoose';
+import type { ListQuery } from '../../../../common/dto/list-query.schema.js';
+import {
+  findPaginated,
+  type ListSpec,
+} from '../../../../common/utils/api-features.util.js';
 import { MODEL } from '../../../../shared/database/models.js';
+import type { StoredDocument } from '../../../../shared/storage/google-drive.service.js';
 import type { Driver } from '../../entities/driver.schema.js';
 
-/** All access to the `drivers` collection. Methods return plain records, never Mongoose documents. */
+const DRIVER_LIST: ListSpec = {
+  filters: {
+    name: 'string',
+    email: 'string',
+    phone: 'string',
+    licenseNumber: 'string',
+    status: 'string',
+    toggle: 'boolean',
+    pricePerMile: 'number',
+    currency: 'string',
+    assignedTruck: 'objectId',
+    driverId: 'number',
+    hireDate: 'date',
+    user: 'objectId',
+    createdAt: 'date',
+  },
+  search: ['name', 'email', 'phone', 'licenseNumber', 'status', 'currency'],
+};
+
+const POPULATE = [
+  { path: 'createdBy', select: 'name' },
+  { path: 'updatedBy', select: 'name' },
+  { path: 'assignedTruck', select: 'plateNumber' },
+];
+
+export type DriverChanges = Partial<
+  Pick<
+    Driver,
+    | 'name'
+    | 'email'
+    | 'phone'
+    | 'licenseNumber'
+    | 'status'
+    | 'toggle'
+    | 'pricePerMile'
+    | 'currency'
+    | 'hireDate'
+  >
+> & { assignedTruck?: Types.ObjectId; user?: Types.ObjectId };
+
+const oid = (id: string) => new Types.ObjectId(id);
+
+/** All access to the `drivers` collection, always within one company. Methods return plain records. */
 @Injectable()
 export class DriversRepository {
   constructor(
     @InjectModel(MODEL.Driver) private readonly drivers: Model<Driver>,
   ) {}
+
+  list(companyId: string, query: ListQuery) {
+    return findPaginated<Driver>(
+      this.drivers,
+      query,
+      DRIVER_LIST,
+      { companyId: oid(companyId) },
+      { populate: POPULATE },
+    );
+  }
+
+  async statusStats(companyId: string) {
+    const scope = { companyId: oid(companyId) };
+    const [total, available, busy, inactive] = await Promise.all([
+      this.drivers.countDocuments(scope),
+      this.drivers.countDocuments({ ...scope, status: 'available' }),
+      this.drivers.countDocuments({ ...scope, status: 'busy' }),
+      this.drivers.countDocuments({ ...scope, status: 'inactive' }),
+    ]);
+    return { total, available, busy, inactive };
+  }
+
+  findInCompany(id: string, companyId: string) {
+    return this.drivers
+      .findOne({ _id: id, companyId: oid(companyId) })
+      .populate(POPULATE)
+      .lean<Driver>();
+  }
+
+  async exists(id: string, companyId: string): Promise<boolean> {
+    return !!(await this.drivers.exists({
+      _id: id,
+      companyId: oid(companyId),
+    }));
+  }
+
+  /** The driver's status, or null when it is not in the company. */
+  async statusOf(
+    id: string,
+    companyId: string,
+  ): Promise<Driver['status'] | null> {
+    const driver = await this.drivers
+      .findOne({ _id: id, companyId: oid(companyId) })
+      .select('status')
+      .lean<Driver>();
+    return driver ? driver.status : null;
+  }
+
+  /** Whether another driver of the company already has this email, license number or user. */
+  async taken(
+    field: 'email' | 'licenseNumber' | 'user',
+    value: string,
+    companyId: string,
+    exceptId?: string,
+  ) {
+    const filter = {
+      [field]: field === 'user' ? oid(value) : value,
+      companyId: oid(companyId),
+      ...(exceptId ? { _id: { $ne: oid(exceptId) } } : {}),
+    };
+    return !!(await this.drivers.exists(filter));
+  }
+
+  async create(
+    data: DriverChanges,
+    companyId: string,
+    createdBy: string,
+  ): Promise<Driver> {
+    const driver = await this.drivers.create({
+      ...data,
+      companyId: oid(companyId),
+      createdBy: oid(createdBy),
+    });
+    return driver.toObject();
+  }
+
+  /** Applies the changes and appends any new documents, in one atomic update. */
+  update(
+    id: string,
+    companyId: string,
+    changes: DriverChanges,
+    updatedBy: string,
+    documents: StoredDocument[] = [],
+  ) {
+    const uploadedAt = new Date();
+    return this.drivers
+      .findOneAndUpdate(
+        { _id: id, companyId: oid(companyId) },
+        {
+          $set: { ...changes, updatedBy: oid(updatedBy) },
+          ...(documents.length
+            ? {
+                $push: {
+                  documents: {
+                    $each: documents.map((d) => ({ ...d, uploadedAt })),
+                  },
+                },
+              }
+            : {}),
+        },
+        { new: true, runValidators: true },
+      )
+      .lean<Driver>();
+  }
+
+  async delete(id: string, companyId: string): Promise<boolean> {
+    return !!(await this.drivers
+      .findOneAndDelete({ _id: id, companyId: oid(companyId) })
+      .lean());
+  }
 
   async setStatusForUser(
     userId: Types.ObjectId,
@@ -17,7 +175,7 @@ export class DriversRepository {
     status: Driver['status'],
   ): Promise<void> {
     await this.drivers.updateOne(
-      { user: userId, companyId: new Types.ObjectId(companyId) },
+      { user: userId, companyId: oid(companyId) },
       { $set: { status } },
     );
   }
