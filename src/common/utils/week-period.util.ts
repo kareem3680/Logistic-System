@@ -1,7 +1,7 @@
 const toDateOnly = (input?: string | Date | null): string => {
-  if (!input) return new Date().toISOString().split('T')[0];
-  if (input instanceof Date) return input.toISOString().split('T')[0];
-  return input.split('T')[0];
+  if (!input) return new Date().toISOString().slice(0, 10);
+  if (input instanceof Date) return input.toISOString().slice(0, 10);
+  return input.split('T')[0] ?? '';
 };
 
 const format = (d: Date) =>
@@ -12,7 +12,7 @@ export function weekPeriod(input?: string | Date | null): {
   from: string;
   to: string;
 } {
-  const [year, month, day] = toDateOnly(input).split('-').map(Number);
+  const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = toDateOnly(input).split('-').map(Number);
   const date = new Date(year, month - 1, day, 12, 0, 0);
   const weekday = date.getDay();
   const lastFriday = new Date(date);

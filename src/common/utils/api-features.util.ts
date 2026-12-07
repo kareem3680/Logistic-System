@@ -113,6 +113,7 @@ export function buildListQuery(
     const range = RANGE.exec(key);
     if (range) {
       const [, field, op] = range;
+      if (!field || !op) continue;
       const kind = spec.filters[field];
       if (kind !== 'number' && kind !== 'date') continue;
       const current =
@@ -205,7 +206,7 @@ export function paginationOf(
  * Runs a paginated list. `scope` (the tenant and any server-side constraints) is applied last, so nothing from the
  * query string can widen it.
  */
-export async function findPaginated<T>(
+export async function findPaginated<T, Row = T>(
   model: Model<T>,
   query: ListQuery,
   spec: ListSpec,
@@ -214,7 +215,7 @@ export async function findPaginated<T>(
     populate?: PopulateOptions | PopulateOptions[];
     endOfDayTo?: boolean;
   } = {},
-): Promise<ListResult<any> & { filter: FilterQuery<T> }> {
+): Promise<ListResult<Row> & { filter: FilterQuery<T> }> {
   const built = buildListQuery(query, spec, { endOfDayTo: options.endOfDayTo });
   const filter = (
     Object.keys(built.filter).length ? { $and: [scope, built.filter] } : scope
@@ -227,7 +228,7 @@ export async function findPaginated<T>(
     .sort(built.sort)
     .skip(built.skip)
     .limit(built.limit)
-    .lean();
+    .lean<Row[]>();
   if (options.populate)
     cursor = cursor.populate(options.populate as PopulateOptions[]);
   const data = await cursor.exec();

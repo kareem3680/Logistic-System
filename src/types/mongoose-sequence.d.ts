@@ -12,6 +12,6 @@ declare module 'mongoose-sequence' {
 
   function AutoIncrementFactory(
     connection: Connection,
-  ): (schema: Schema<any, any, any, any>, options: SequenceOptions) => void;
+  ): (schema: Schema, options: SequenceOptions) => void;
   export default AutoIncrementFactory;
 }

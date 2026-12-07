@@ -17,10 +17,8 @@ import type { Env } from '../../config/env.js';
             limit: config.get('THROTTLE_LIMIT', { infer: true }),
           },
         ],
-        getTracker: (req: Record<string, any>) => {
-          const user = req.user as AuthUser | undefined;
-          return user ? `user:${user.id}` : `ip:${req.ip as string}`;
-        },
+        getTracker: (req: { user?: AuthUser; ip?: string }) =>
+          req.user ? `user:${req.user.id}` : `ip:${req.ip ?? 'unknown'}`,
       }),
     }),
   ],

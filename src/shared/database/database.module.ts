@@ -25,7 +25,7 @@ import { MODEL } from './models.js';
 /** Auto-increment fields and their starting values, as the Express app defined them (same `counters` documents). */
 const SEQUENCES: Array<{
   name: string;
-  schema: Schema<any>;
+  schema: Schema;
   field: string;
   start: number;
 }> = [
