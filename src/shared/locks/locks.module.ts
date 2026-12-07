@@ -6,7 +6,9 @@ import { RedisLockStore } from './redis-lock.store.js';
   imports: [
     NestLocksModule.forRoot({
       isGlobal: true,
-      allowInMemoryStorage: process.env.NODE_ENV !== 'production',
+      // Without REDIS_URL the in-memory store applies, which is safe on one instance (as the Express app ran);
+      // RedisLockStore replaces it whenever Redis is configured.
+      allowInMemoryStorage: !process.env.REDIS_URL,
     }),
   ],
   providers: [RedisLockStore],

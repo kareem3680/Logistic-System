@@ -1,10 +1,10 @@
-import { ConsoleLogger, type LogLevel } from '@nestjs/common';
+import { ConsoleLogger, Logger, type LogLevel } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { configureApp } from './app.setup.js';
-import type { Env } from './config/env.js';
+import { configWarnings, type Env } from './config/env.js';
 import { ObserveInstrument } from './observe.js';
 
 const LEVELS: LogLevel[] = [
@@ -48,6 +48,11 @@ async function bootstrap() {
   server.headersTimeout = 66_000;
 
   const config = app.get(ConfigService<Env, true>);
+  for (const warning of configWarnings({
+    NODE_ENV: config.get('NODE_ENV', { infer: true }),
+    JWT_SECRET: config.get('JWT_SECRET', { infer: true }),
+  }))
+    Logger.warn(warning, 'Config');
   await app.listen(config.get('PORT', { infer: true }), '0.0.0.0');
 }
 await bootstrap();

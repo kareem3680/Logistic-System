@@ -33,7 +33,8 @@ export const envSchema = z
     JWT_SECRET: z.string().min(1),
     JWT_ACCESS_EXPIRE: z.string().optional(),
     JWT_EXPIRE_IN: z.string().optional(),
-    MAIL_TRANSPORT: z.enum(['smtp', 'log']).optional(),
+    MAIL_TRANSPORT: z.enum(['brevo', 'smtp', 'log']).optional(),
+    BREVO_API_KEY: z.string().optional(),
     SMTP_URL: z.string().optional(),
     MAIL_FROM: z.string().default('noreply@example.com'),
     MAIL_BRAND_NAME: z.string().default('Styles Dispatch'),
@@ -71,8 +72,14 @@ export const envSchema = z
     NOTIFICATION_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
   })
   .superRefine((env, ctx) => {
-    const transport =
-      env.MAIL_TRANSPORT ?? (env.NODE_ENV === 'production' ? 'smtp' : 'log');
+    const transport = mailTransportOf(env);
+    if (transport === 'brevo' && !env.BREVO_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BREVO_API_KEY'],
+        message: 'BREVO_API_KEY is required when MAIL_TRANSPORT=brevo',
+      });
+    }
     if (transport === 'smtp' && !env.SMTP_URL) {
       ctx.addIssue({
         code: 'custom',
@@ -87,29 +94,38 @@ export const envSchema = z
         message: 'MAIL_TRANSPORT=log is not allowed in production',
       });
     }
-    if (env.NODE_ENV === 'production' && !env.REDIS_URL) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['REDIS_URL'],
-        message: 'REDIS_URL is required in production (locks, cache)',
-      });
-    }
-    if (
-      env.NODE_ENV === 'production' &&
-      Buffer.byteLength(env.JWT_SECRET) < 32
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['JWT_SECRET'],
-        message: 'JWT_SECRET must be at least 32 bytes in production',
-      });
-    }
   });
 
 export type Env = z.infer<typeof envSchema>;
 
+/** Names the Express app read, accepted when the new name is not set so existing deployments keep working. */
+const LEGACY_NAMES: Record<string, string> = {
+  MONGODB_URI: 'MONGO_URI',
+  MAIL_FROM: 'EMAIL_FROM',
+  MAIL_BRAND_NAME: 'EMAIL_BRAND_NAME',
+};
+
+function withLegacyNames(
+  config: Record<string, unknown>,
+): Record<string, unknown> {
+  const out = { ...config };
+  for (const [name, legacy] of Object.entries(LEGACY_NAMES)) {
+    if (out[name] === undefined && out[legacy] !== undefined)
+      out[name] = out[legacy];
+  }
+  if (out.ALLOWED_ORIGINS === undefined) {
+    const hosts = [
+      out.MAIN_HOST_DEV,
+      out.MAIN_HOST_PROD,
+      out.LOCAL_HOST,
+    ].filter((host): host is string => typeof host === 'string' && host !== '');
+    if (hosts.length) out.ALLOWED_ORIGINS = hosts.join(',');
+  }
+  return out;
+}
+
 export function validateEnv(config: Record<string, unknown>): Env {
-  const result = envSchema.safeParse(config);
+  const result = envSchema.safeParse(withLegacyNames(config));
   if (!result.success) {
     const problems = result.error.issues.map(
       (issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`,
@@ -121,8 +137,29 @@ export function validateEnv(config: Record<string, unknown>): Env {
   return result.data;
 }
 
-export function mailTransportOf(env: Env): 'smtp' | 'log' {
-  return env.MAIL_TRANSPORT ?? (env.NODE_ENV === 'production' ? 'smtp' : 'log');
+export type MailTransportName = 'brevo' | 'smtp' | 'log';
+
+/** MAIL_TRANSPORT, or in production Brevo when BREVO_API_KEY is set (as the Express app sent mail) and SMTP otherwise. */
+export function mailTransportOf(
+  env: Pick<Env, 'MAIL_TRANSPORT' | 'NODE_ENV' | 'BREVO_API_KEY'>,
+): MailTransportName {
+  if (env.MAIL_TRANSPORT) return env.MAIL_TRANSPORT;
+  if (env.NODE_ENV !== 'production') return 'log';
+  return env.BREVO_API_KEY ? 'brevo' : 'smtp';
+}
+
+/** Production settings that work but should be fixed; logged at startup. */
+export function configWarnings(
+  env: Pick<Env, 'NODE_ENV' | 'JWT_SECRET'>,
+): string[] {
+  if (env.NODE_ENV !== 'production') return [];
+  const warnings: string[] = [];
+  if (Buffer.byteLength(env.JWT_SECRET) < 32) {
+    warnings.push(
+      'JWT_SECRET is shorter than 32 bytes: replace it with a longer random secret',
+    );
+  }
+  return warnings;
 }
 
 /** JWT_ACCESS_EXPIRE, or the Express app's JWT_EXPIRE_IN, as a duration string ('15m', '90d'). */

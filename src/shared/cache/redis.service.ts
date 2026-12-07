@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { createClient, type RedisClientType } from 'redis';
 import type { Env } from '../../config/env.js';
 
-/** The app's Redis connection (cache, locks). Optional outside production: without REDIS_URL the app runs without it. */
+/** The app's Redis connection (cache, locks). Optional: without REDIS_URL the app runs without it (a warning in production). */
 @Injectable()
 export class RedisService implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger(RedisService.name);
@@ -38,7 +38,7 @@ export class RedisService implements OnModuleInit, OnApplicationShutdown {
   async onModuleInit() {
     if (!this.client) {
       this.logger.warn(
-        'REDIS_URL not set: running without Redis (cache disabled, in-memory locks)',
+        'REDIS_URL not set: running without Redis (cache off; scheduled-job locks in memory, safe on a single instance only)',
       );
       return;
     }
