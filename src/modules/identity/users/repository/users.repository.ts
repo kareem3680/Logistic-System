@@ -246,4 +246,39 @@ export class UsersRepository {
   ): Promise<void> {
     await this.users.updateMany({ companyId }, { $set: { active } });
   }
+
+  /** How many of these ids are users of the company. */
+  countInCompanyByIds(
+    ids: readonly string[],
+    companyId: string,
+  ): Promise<number> {
+    return this.users.countDocuments({
+      _id: { $in: ids.map(oid) },
+      companyId: oid(companyId),
+    });
+  }
+
+  /** The company's active users addressed by id or by role, with their push tokens. */
+  recipients(
+    companyId: string,
+    ids: readonly string[],
+    roles: readonly string[],
+  ) {
+    return this.users
+      .find({
+        companyId: oid(companyId),
+        active: true,
+        $or: [{ _id: { $in: ids.map(oid) } }, { role: { $in: roles } }],
+      })
+      .select('_id +fcmTokens')
+      .lean<{ _id: Types.ObjectId; fcmTokens?: string[] }[]>();
+  }
+
+  async removeFcmTokens(tokens: readonly string[]): Promise<void> {
+    if (!tokens.length) return;
+    await this.users.updateMany(
+      { fcmTokens: { $in: tokens } },
+      { $pull: { fcmTokens: { $in: tokens } } },
+    );
+  }
 }

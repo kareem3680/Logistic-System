@@ -10,6 +10,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { ValidationPipe } from './common/pipes/validation.pipe.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
+import { CommunicationModule } from './modules/communication/communication.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { FleetModule } from './modules/fleet/fleet.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
@@ -20,6 +21,7 @@ import { DatabaseModule } from './shared/database/database.module.js';
 import { EmailModule } from './shared/email/email.module.js';
 import { LocksModule } from './shared/locks/locks.module.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
+import { PushModule } from './shared/push/push.module.js';
 import { StorageModule } from './shared/storage/storage.module.js';
 import { TenantModule } from './shared/tenant/tenant.module.js';
 
@@ -43,6 +45,7 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
     LocksModule,
     EmailModule,
     StorageModule,
+    PushModule,
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
     // Authentication before authorization and rate limiting: their global guards read the user it sets.
@@ -55,6 +58,7 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
     FleetModule,
     CrmModule,
     WorkspaceModule,
+    CommunicationModule,
   ],
   controllers: [AppController],
   providers: [
