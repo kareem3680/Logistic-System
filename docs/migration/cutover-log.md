@@ -23,4 +23,6 @@ There is no runtime switch between the two stacks: the legacy app can't run from
   - reset code: wrong code 401, right code, reset, code spent, earlier tokens revoked;
   - password update revoking earlier tokens;
   - a legacy cost-8 bcrypt hash upgraded to cost 12 at sign-in.
-- Automated contract and isolation tests: added with the test suite (see the tests commit).
+- Automated: `test/contract/identity.e2e-spec.ts` (frozen legacy contract), `test/isolation/identity.e2e-spec.ts`
+  (cross-tenant reads, writes, list filters, forged company claim) and `test/contract/rate-limit.e2e-spec.ts`;
+  32 e2e tests green on 2026-12-07.

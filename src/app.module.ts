@@ -31,6 +31,8 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
       isGlobal: true,
       cache: true,
       validate: validateEnv,
+      // Tests configure the environment themselves and must never pick up a developer's .env.
+      ignoreEnvFile: process.env.NODE_ENV === 'test',
     }),
     DatabaseModule,
     CacheModule,

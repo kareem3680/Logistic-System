@@ -1,29 +1,26 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import { afterAll, beforeAll, describe, it } from 'vitest';
+import { createTestApp, type TestApp } from './support/test-app.js';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+describe('App (e2e)', () => {
+  let t: TestApp;
+  beforeAll(async () => {
+    t = await createTestApp();
+  });
+  afterAll(() => t.close());
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+  it('GET / answers the welcome message, outside /api/v1', () =>
+    t.http().get('/').expect(200, {
+      message: 'Welcome to Styles Dispatch Management Back-End API 🚀',
+    }));
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  it('GET /health and /ready report the service and MongoDB up', async () => {
+    await t.http().get('/health').expect(200, { status: 'ok' });
+    await t.http().get('/ready').expect(200);
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-  });
-
-  afterEach(async () => {
-    await app.close();
-  });
+  it('an unknown route answers the legacy 404 body', () =>
+    t.http().get('/api/v1/nope').expect(404, {
+      status: 'fail',
+      message: '🛑 Can not find this route: /api/v1/nope',
+    }));
 });
