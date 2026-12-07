@@ -2,10 +2,9 @@ import { ConsoleLogger, type LogLevel } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import compression from 'compression';
-import helmet from 'helmet';
 import { AppModule } from './app.module.js';
-import { allowedOrigins, type Env } from './config/env.js';
+import { configureApp } from './app.setup.js';
+import type { Env } from './config/env.js';
 import { ObserveInstrument } from './observe.js';
 
 const LEVELS: LogLevel[] = [
@@ -41,23 +40,14 @@ async function bootstrap() {
       ],
     }),
   });
-  const config = app.get(ConfigService<Env, true>);
-
-  app.set('trust proxy', config.get('TRUST_PROXY', { infer: true }));
-  app.useBodyParser('json', { limit: '350kb' });
-  app.useBodyParser('urlencoded', { limit: '350kb', extended: false });
-  app.use(helmet());
-  app.use(compression());
-  app.enableCors({
-    origin: allowedOrigins(config.get('ALLOWED_ORIGINS', { infer: true })),
-    credentials: true,
-  });
+  configureApp(app);
   app.enableShutdownHooks();
 
   const server = app.getHttpServer();
   server.keepAliveTimeout = 65_000;
   server.headersTimeout = 66_000;
 
+  const config = app.get(ConfigService<Env, true>);
   await app.listen(config.get('PORT', { infer: true }), '0.0.0.0');
 }
 await bootstrap();

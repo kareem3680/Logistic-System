@@ -4,13 +4,11 @@ import {
   AuthenticationProvider,
   AuthenticationRegistry,
 } from '@nestjs/authentication';
-import { InjectModel } from '@nestjs/mongoose';
 import { TokenExpiredError } from '@nestjs/jwt';
-import { isValidObjectId, type Model } from 'mongoose';
+import { isValidObjectId } from 'mongoose';
 import { MESSAGES, type Role } from '../../../../common/constants/index.js';
 import type { AuthUser } from '../../../../common/interfaces/user.interface.js';
-import { MODEL } from '../../../../shared/database/models.js';
-import type { User } from '../../entities/user.schema.js';
+import { UsersRepository } from '../../users/repository/users.repository.js';
 import { TokenService, type TokenClaims } from '../token.service.js';
 
 /**
@@ -22,7 +20,7 @@ import { TokenService, type TokenClaims } from '../token.service.js';
 export class JwtAuthProvider extends AuthenticationProvider<AuthUser> {
   constructor(
     private readonly tokens: TokenService,
-    @InjectModel(MODEL.User) private readonly users: Model<User>,
+    private readonly users: UsersRepository,
     registry: AuthenticationRegistry,
   ) {
     super();
@@ -59,10 +57,7 @@ export class JwtAuthProvider extends AuthenticationProvider<AuthUser> {
     if (claims.role !== 'super-admin' && !claims.companyId)
       throw new AuthenticationError(MESSAGES.invalidToken);
 
-    const user = await this.users
-      .findById(claims.userId)
-      .select('name email role companyId active changedPasswordAt jobId')
-      .lean();
+    const user = await this.users.findAuthState(claims.userId);
     if (!user) throw new AuthenticationError(MESSAGES.userNotFound);
 
     const companyId = user.companyId ? String(user.companyId) : null;

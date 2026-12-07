@@ -1,0 +1,28 @@
+import { RequestMethod } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import compression from 'compression';
+import helmet from 'helmet';
+import { allowedOrigins, type Env } from './config/env.js';
+
+/** HTTP setup shared by `main.ts` and the e2e tests, so both serve the same routes the same way. */
+export function configureApp(app: NestExpressApplication): void {
+  const config = app.get(ConfigService<Env, true>);
+
+  app.set('trust proxy', config.get('TRUST_PROXY', { infer: true }));
+  app.useBodyParser('json', { limit: '350kb' });
+  app.useBodyParser('urlencoded', { limit: '350kb', extended: false });
+  app.use(helmet());
+  app.use(compression());
+  app.enableCors({
+    origin: allowedOrigins(config.get('ALLOWED_ORIGINS', { infer: true })),
+    credentials: true,
+  });
+  app.setGlobalPrefix('api/v1', {
+    exclude: [
+      { path: '/', method: RequestMethod.GET },
+      { path: 'health', method: RequestMethod.GET },
+      { path: 'ready', method: RequestMethod.GET },
+    ],
+  });
+}

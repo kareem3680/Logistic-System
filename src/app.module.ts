@@ -10,7 +10,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { ValidationPipe } from './common/pipes/validation.pipe.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
-import { AuthModule } from './modules/identity/auth/auth.module.js';
+import { IdentityModule } from './modules/identity/identity.module.js';
 import { ObserveModule } from './observe.js';
 import { CacheModule } from './shared/cache/cache.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
@@ -44,7 +44,7 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
     RateLimitModule,
     TenantModule,
     HealthModule,
-    AuthModule,
+    IdentityModule,
   ],
   controllers: [AppController],
   providers: [

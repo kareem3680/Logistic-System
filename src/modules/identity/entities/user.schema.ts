@@ -1,3 +1,4 @@
+import { hash } from 'bcryptjs';
 import {
   Schema,
   Types,
@@ -32,7 +33,7 @@ export const UserSchema = new Schema(
     passwordResetCodeVerified: { type: Boolean, select: false },
     passwordResetAttempts: { type: Number, select: false },
     lastResetCodeSentAt: { type: Date, select: false },
-    resetCodeRequests: { type: [Date], default: [], select: false },
+    resetCodeRequests: { type: [{ type: Date }], default: [], select: false },
     active: { type: Boolean, default: true },
     role: { type: String, enum: ROLES, default: 'employee' },
     position: { type: String },
@@ -49,6 +50,14 @@ export const UserSchema = new Schema(
   },
   { timestamps: true },
 );
+
+/** bcrypt cost for new hashes; hashes made by the Express app (cost 8) still verify and are upgraded at sign-in. */
+export const PASSWORD_COST = 12;
+
+UserSchema.pre('save', async function () {
+  if (!this.isModified('password') || !this.password) return;
+  this.password = await hash(this.password, PASSWORD_COST);
+});
 
 export type User = InferSchemaType<typeof UserSchema> & {
   _id: Types.ObjectId;

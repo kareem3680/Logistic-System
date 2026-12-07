@@ -3,12 +3,17 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import type { StringValue } from 'ms';
 import { accessTokenTtl, type Env } from '../../../config/env.js';
+import { IdentityRepositoriesModule } from '../identity-repositories.module.js';
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { BcryptPasswordHasher } from './password-hasher.js';
 import { RolesPolicy } from './policies/roles.policy.js';
 import { JwtAuthProvider } from './strategies/jwt-auth.provider.js';
 import { TokenService } from './token.service.js';
 
 @Module({
   imports: [
+    IdentityRepositoriesModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
@@ -24,7 +29,14 @@ import { TokenService } from './token.service.js';
       }),
     }),
   ],
-  providers: [TokenService, JwtAuthProvider, RolesPolicy],
-  exports: [TokenService, JwtAuthProvider],
+  controllers: [AuthController],
+  providers: [
+    TokenService,
+    JwtAuthProvider,
+    RolesPolicy,
+    BcryptPasswordHasher,
+    AuthService,
+  ],
+  exports: [TokenService, JwtAuthProvider, BcryptPasswordHasher],
 })
 export class AuthModule {}

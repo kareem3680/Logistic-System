@@ -1,13 +1,8 @@
 import { z } from 'zod';
-import { isValidObjectId } from 'mongoose';
-
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 
 export const objectId = (message = 'Invalid Id Format') =>
-  z
-    .string({ error: message })
-    .regex(OBJECT_ID, message)
-    .refine((value) => isValidObjectId(value), message);
+  z.string({ error: message }).regex(OBJECT_ID, message);
 
 export const idParam = (message?: string) => objectId(message);
 
