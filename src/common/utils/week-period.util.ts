@@ -12,7 +12,11 @@ export function weekPeriod(input?: string | Date | null): {
   from: string;
   to: string;
 } {
-  const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = toDateOnly(input).split('-').map(Number);
+  const [year = Number.NaN, month = Number.NaN, day = Number.NaN] = toDateOnly(
+    input,
+  )
+    .split('-')
+    .map(Number);
   const date = new Date(year, month - 1, day, 12, 0, 0);
   const weekday = date.getDay();
   const lastFriday = new Date(date);

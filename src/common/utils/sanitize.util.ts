@@ -42,3 +42,8 @@ export function nameWithJobId(person: unknown): string | undefined {
 export function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+/** A field of a populated reference; undefined when the reference is a bare ObjectId or missing. */
+export function refValue(ref: unknown, key: string): unknown {
+  return ref && typeof ref === 'object' ? Reflect.get(ref, key) : undefined;
+}

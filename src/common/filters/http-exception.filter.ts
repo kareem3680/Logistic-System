@@ -67,7 +67,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
         return { status, message: MESSAGES.forbidden };
       if (status === HttpStatus.UNAUTHORIZED && message === 'Unauthorized')
         return { status, message: MESSAGES.notLoggedIn };
-      return { status, message: status >= 500 ? MESSAGES.internal : message };
+      // HttpExceptions are thrown on purpose with a client-safe message; only unexpected errors are masked below.
+      return { status, message };
     }
     if (
       exception instanceof mongo.MongoServerError &&

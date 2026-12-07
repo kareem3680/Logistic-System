@@ -29,3 +29,11 @@ export const emailString = (message = 'Invalid email format') =>
     .trim()
     .toLowerCase()
     .pipe(z.email({ error: message }));
+
+/** A boolean sent as JSON boolean or as the strings express-validator's isBoolean accepted (multipart forms). */
+export const booleanish = (message = 'must be boolean') =>
+  z
+    .union([z.boolean(), z.enum(['true', 'false', '1', '0'])], {
+      error: message,
+    })
+    .transform((value) => value === true || value === 'true' || value === '1');
