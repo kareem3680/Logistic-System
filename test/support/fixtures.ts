@@ -37,7 +37,12 @@ export const truckBody = (plateNumber: string) => ({
   fuelPerMile: 0.5,
 });
 
-export const driverBody = (user: string, licenseNumber: string) => ({
+export const driverBody = (
+  user: string,
+  licenseNumber: string,
+  email?: string,
+) => ({
+  ...(email ? { email } : {}),
   name: 'John Driver',
   phone: '5550001',
   licenseNumber,
@@ -51,4 +56,23 @@ export const customerBody = (name: string, email: string) => ({
   phone: '5551234',
   address: '1 Main St',
   type: 'shipper',
+});
+
+export const loadBody = (
+  loadId: string,
+  driverId: string,
+  truckId: string,
+) => ({
+  origin: { address: '1 Origin Rd' },
+  DHO: { address: '2 DHO St' },
+  destination: [{ address: '3 Dest Ave' }],
+  pickupAt: '2026-12-01T08:00:00.000Z',
+  completedAt: '2026-12-02T08:00:00.000Z',
+  loadId,
+  driverId,
+  truckId,
+  truckType: 'van',
+  distanceMiles: 100,
+  pricePerMile: 2,
+  totalPrice: 200,
 });

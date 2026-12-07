@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
 import type { Connection, Schema } from 'mongoose';
+import { TransactionService } from './transaction.service.js';
 import AutoIncrementFactory from 'mongoose-sequence';
 import type { Env } from '../../config/env.js';
 import { CompanySchema } from '../../modules/identity/entities/company.schema.js';
@@ -97,6 +98,7 @@ const models = MongooseModule.forFeatureAsync([
     }),
     models,
   ],
-  exports: [models],
+  providers: [TransactionService],
+  exports: [models, TransactionService],
 })
 export class DatabaseModule {}

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Types, type Model } from 'mongoose';
+import { Types, type ClientSession, type Model } from 'mongoose';
 import type { ListQuery } from '../../../../common/dto/list-query.schema.js';
 import {
   findPaginated,
@@ -178,5 +178,66 @@ export class DriversRepository {
       { user: userId, companyId: oid(companyId) },
       { $set: { status } },
     );
+  }
+
+  /** Marks an available driver busy on a truck, atomically; null when the driver is not available in the company. */
+  claim(
+    id: string,
+    companyId: string,
+    truckId: string,
+    by: string,
+    session: ClientSession,
+  ) {
+    return this.drivers
+      .findOneAndUpdate(
+        {
+          _id: new Types.ObjectId(id),
+          companyId: new Types.ObjectId(companyId),
+          status: 'available',
+        },
+        {
+          $set: {
+            status: 'busy',
+            assignedTruck: new Types.ObjectId(truckId),
+            updatedBy: new Types.ObjectId(by),
+          },
+        },
+        { new: true, session },
+      )
+      .lean<Driver>();
+  }
+
+  async release(
+    id: Types.ObjectId,
+    companyId: string,
+    by: string,
+    session: ClientSession,
+  ): Promise<void> {
+    await this.drivers.updateOne(
+      { _id: id, companyId: new Types.ObjectId(companyId) },
+      {
+        $set: {
+          status: 'available',
+          assignedTruck: null,
+          updatedBy: new Types.ObjectId(by),
+        },
+      },
+      { session },
+    );
+  }
+
+  /** The driver profile of a user of the company, if any. */
+  async idOfUser(
+    userId: string,
+    companyId: string,
+  ): Promise<Types.ObjectId | null> {
+    const driver = await this.drivers
+      .findOne({
+        user: new Types.ObjectId(userId),
+        companyId: new Types.ObjectId(companyId),
+      })
+      .select('_id')
+      .lean<{ _id: Types.ObjectId }>();
+    return driver?._id ?? null;
   }
 }

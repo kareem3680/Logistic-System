@@ -12,6 +12,7 @@ import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { CommunicationModule } from './modules/communication/communication.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
+import { DispatchModule } from './modules/dispatch/dispatch.module.js';
 import { FleetModule } from './modules/fleet/fleet.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { WorkspaceModule } from './modules/workspace/workspace.module.js';
@@ -59,6 +60,7 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
     CrmModule,
     WorkspaceModule,
     CommunicationModule,
+    DispatchModule,
   ],
   controllers: [AppController],
   providers: [

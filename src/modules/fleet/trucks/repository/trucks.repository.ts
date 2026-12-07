@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Types, type Model } from 'mongoose';
+import { Types, type ClientSession, type Model } from 'mongoose';
 import type { ListQuery } from '../../../../common/dto/list-query.schema.js';
 import {
   findPaginated,
@@ -142,5 +142,77 @@ export class TrucksRepository {
     return !!(await this.trucks
       .findOneAndDelete({ _id: id, companyId: oid(companyId) })
       .lean());
+  }
+
+  /** Marks an available truck busy with a driver, atomically; null when the truck is not available in the company. */
+  claim(
+    id: string,
+    companyId: string,
+    driverId: string,
+    by: string,
+    session: ClientSession,
+  ) {
+    return this.trucks
+      .findOneAndUpdate(
+        {
+          _id: new Types.ObjectId(id),
+          companyId: new Types.ObjectId(companyId),
+          status: 'available',
+        },
+        {
+          $set: {
+            status: 'busy',
+            assignedDriver: new Types.ObjectId(driverId),
+            updatedBy: new Types.ObjectId(by),
+          },
+        },
+        { new: true, session },
+      )
+      .lean<Truck>();
+  }
+
+  /** Frees the truck; a delivered load adds its miles to the truck's mileage. */
+  async release(
+    id: Types.ObjectId,
+    companyId: string,
+    by: string,
+    addMiles: number,
+    session: ClientSession,
+  ): Promise<void> {
+    await this.trucks.updateOne(
+      { _id: id, companyId: new Types.ObjectId(companyId) },
+      {
+        $set: {
+          status: 'available',
+          assignedDriver: null,
+          updatedBy: new Types.ObjectId(by),
+        },
+        ...(addMiles ? { $inc: { totalMileage: addMiles } } : {}),
+      },
+      { session },
+    );
+  }
+
+  /** The truck with its driver's pay details, for the truck summary. */
+  findForSummary(id: string, companyId: string) {
+    return this.trucks
+      .findOne({ _id: oid(id), companyId: oid(companyId) })
+      .populate({
+        path: 'assignedDriver',
+        select: 'driverId name phone pricePerMile capacity year',
+      })
+      .lean<Truck>();
+  }
+
+  listForSummary(companyId: string) {
+    return this.trucks
+      .find({ companyId: oid(companyId) })
+      .select('truckId plateNumber fuelPerMile source')
+      .lean<
+        Pick<
+          Truck,
+          '_id' | 'truckId' | 'plateNumber' | 'fuelPerMile' | 'source'
+        >[]
+      >();
   }
 }
