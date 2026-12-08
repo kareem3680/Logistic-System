@@ -1,3 +1,4 @@
+import type { Type } from '@nestjs/common';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { getConnectionToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -25,13 +26,21 @@ export interface TestApp {
 
 /**
  * The whole application, as `main.ts` builds it, with mail kept in memory. `storage` replaces Google Drive for tests
- * of the paths after an upload; without it, Drive is unconfigured and uploads answer 503.
+ * of the paths after an upload; without it, Drive is unconfigured and uploads answer 503. `controllers` adds test-only
+ * routes beside the application's.
  */
 export async function createTestApp(
-  options: { throttle?: boolean; storage?: FakeStorage } = {},
+  options: {
+    throttle?: boolean;
+    storage?: FakeStorage;
+    controllers?: Type[];
+  } = {},
 ): Promise<TestApp> {
   const mail = new InMemoryMailTransport();
-  let builder = Test.createTestingModule({ imports: [AppModule] })
+  let builder = Test.createTestingModule({
+    imports: [AppModule],
+    controllers: options.controllers ?? [],
+  })
     .overrideProvider(MailTransport)
     .useValue(mail);
   if (options.storage)

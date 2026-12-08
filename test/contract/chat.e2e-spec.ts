@@ -7,7 +7,14 @@ import {
 } from '../../src/modules/communication/notifications/notification.events.js';
 import { RealtimeGateway } from '../../src/modules/communication/realtime/realtime.gateway.js';
 import { createMember } from '../support/fixtures.js';
-import { collect, connect, listen, next, pause } from '../support/sockets.js';
+import {
+  collect,
+  connect,
+  eventually,
+  listen,
+  next,
+  pause,
+} from '../support/sockets.js';
 import {
   bearer,
   createTenant,
@@ -349,27 +356,26 @@ describe('Chat and realtime gateway (e2e)', () => {
       const strangerSaw = collect(stranger, 'newMessage');
       const delivered = next<MessageBody>(b, 'newMessage');
 
-      const ack = (await a.timeout(2000).emitWithAck('sendMessage', {
-        conversationId,
-        text: '  over the socket  ',
-        tempId: 't1',
-      })) as { success: boolean; message: MessageBody; tempId: string };
+      // Sent together, so the second always falls inside the 400 ms gap, however slow the machine.
+      const acks = (await Promise.all(
+        ['t1', 't2'].map((tempId) =>
+          a.timeout(5000).emitWithAck('sendMessage', {
+            conversationId,
+            text: '  over the socket  ',
+            tempId,
+          }),
+        ),
+      )) as { success: boolean; message?: MessageBody; error?: string }[];
+      const ack = acks.find((each) => each.success);
       expect(ack).toMatchObject({
-        success: true,
-        tempId: 't1',
         message: { text: 'over the socket', sender: { id: driverA.id } },
       });
-      expect(await delivered).toMatchObject({ id: ack.message.id });
-
-      const limited = (await a.timeout(2000).emitWithAck('sendMessage', {
-        conversationId,
-        text: 'too soon',
-        tempId: 't2',
-      })) as { success: boolean; error: string };
-      expect(limited).toMatchObject({
-        success: false,
-        error: 'Too many messages, please slow down',
-      });
+      expect(acks.filter((each) => !each.success)).toEqual([
+        expect.objectContaining({
+          error: 'Too many messages, please slow down',
+        }),
+      ]);
+      expect(await delivered).toMatchObject({ id: ack?.message?.id });
 
       const empty = (await b.timeout(2000).emitWithAck('sendMessage', {
         conversationId,
@@ -399,9 +405,10 @@ describe('Chat and realtime gateway (e2e)', () => {
         text: 'x'.repeat(60),
       })) as { success: boolean };
       expect(ack.success).toBe(true);
-      await pause(300);
-      const chatNotice = notifications.find(
-        (event) => event.notification.title === 'Message From User driver',
+      const chatNotice = await eventually(() =>
+        notifications.find(
+          (event) => event.notification.title === 'Message From User driver',
+        ),
       );
       expect(chatNotice?.recipientIds).toEqual([driverB.id]);
       expect(chatNotice?.notification.message).toBe(`${'x'.repeat(50)}...`);

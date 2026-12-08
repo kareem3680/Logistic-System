@@ -182,3 +182,14 @@ repositories are covered by the e2e and integration suites, not by unit tests):
   first, one batch per call, nothing at or after the cutoff, index present); in
   `test/contract/notifications.e2e-spec.ts` the cron entry point runs through its lock against 2 old notifications of
   two companies and 1 recent one, and the scheduler is checked to hold exactly the three jobs at their times.
+
+## Correlation IDs (2026-12-08)
+
+- Reuses NestJS Observe's trace ID instead of a second ID: `requestIdMiddleware` answers with
+  `TracerService.currentTraceId()`, or, when Observe has not opened the trace yet, validates the incoming
+  `x-request-id` with Observe's own `REQUEST_ID_PATTERN` (else a new UUID) and writes it back on the request, which
+  Observe then adopts. Middleware, not an interceptor, so 401, 403, 429 and 404 responses carry it (nestjs-feature
+  skill, request IDs).
+- Automated: `test/contract/request-id.e2e-spec.ts` (5: header equals the trace ID in the handler, incoming id kept,
+  malformed id replaced, 25 concurrent requests kept apart, refused and unknown routes, CORS exposure) and a unit spec
+  for the three branches.

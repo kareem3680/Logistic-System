@@ -66,3 +66,17 @@ export function collect<T = unknown>(socket: Socket, event: string): T[] {
 
 export const pause = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** The first truthy value `read` returns, polled every 25 ms; fails after `ms`. */
+export async function eventually<T>(
+  read: () => T | undefined,
+  ms = 5000,
+): Promise<T> {
+  const deadline = Date.now() + ms;
+  for (;;) {
+    const value = read();
+    if (value) return value;
+    if (Date.now() > deadline) throw new Error(`Nothing within ${ms} ms`);
+    await pause(25);
+  }
+}

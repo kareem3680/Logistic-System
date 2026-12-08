@@ -146,6 +146,7 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 | Messages sent with `POST /chat/messages/:id` | stored only: no `newMessage` to sockets, no notification for offline members | delivered like socket messages (event `chat.message.created`) | REST and socket senders behaved differently |
 | Message sequence numbers | taken from the conversation after a membership read (a per-process queue serialized each conversation) | taken in the same atomic write that checks membership; no queue | race across instances |
 | Socket error acks | `markSeen` validation and membership failures sent no ack | they ack `{ success: false, error }` as `sendMessage` does | clients waited for a timeout |
+| Response headers | no request ID | `X-Request-Id` on every response (the trace ID of the request's logs; a well-formed incoming one is kept); CORS exposes it | correlation |
 | Socket rate limits | per-socket message limiter only | same limiter; the HTTP throttler (`HttpThrottlerGuard`) is not applied to socket messages | the global guard failed socket messages |
 | Message responses | `sender` was `{ id }` (unpopulated) | `{ id, name }` | |
 | `POST /chat/messages/:id` text | no length check (a long text failed in Mongoose with 400) | 400 `Message too long (max 10,000 characters)` | |

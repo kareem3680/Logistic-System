@@ -153,6 +153,13 @@ cleanup (logs go to stdout) and the manual `scripts/backupToDrive.js`.
 | shared/cache, email, push, storage | failures logged, never thrown into the request where they are side effects | - | - |
 | shared/database, tenant | none (no side effects) | - | - |
 
-Gaps: no request or correlation ID yet (pending infrastructure task); push, Drive and email latency are not measured
-separately. Nothing is sent to Observe until `OBSERVE_APP_KEY` is set, so none of the above is verified as
+Correlation IDs (2026-12-08): NestJS Observe names every HTTP request, gateway message and scheduled run with a trace
+ID (an incoming well-formed `x-request-id`, else a UUIDv7), keeps it in its `AsyncLocalStorage` and appends it to
+every log line; in-process event handlers (`notification.created`, `chat.message.created`) run in the emitter's
+context, and outbound HTTP calls carry it as `x-request-id`. `requestIdMiddleware` (`src/common/middleware`) returns
+that same ID as `X-Request-Id` on every response, refused and unknown routes included, and CORS exposes it to
+browsers. `test/contract/request-id.e2e-spec.ts` checks the header equals the trace ID inside the request, also for
+25 concurrent requests.
+
+Gaps: push, Drive and email latency are not measured separately. Nothing is sent to Observe until `OBSERVE_APP_KEY` is set, so none of the above is verified as
 reaching Observe.
