@@ -1492,6 +1492,53 @@
 					"response": []
 				},
 				{
+					"name": "updateLoadAppointment",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"arrivalAtShipper\": \"2026-12-08T09:30:00.000Z\",\n  \"leftShipper\": \"2026-12-08T11:00:00.000Z\"\n}"
+						},
+						"url": {
+							"raw": "{{MainHost}}/api/v1/driver-dashboard/driver-load/update-appointment/:loadId",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"driver-dashboard",
+								"driver-load",
+								"update-appointment",
+								":loadId"
+							],
+							"variable": [
+								{
+									"key": "loadId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "getDriverPayCheck",
 					"request": {
 						"auth": {

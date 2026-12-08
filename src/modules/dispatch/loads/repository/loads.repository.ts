@@ -89,6 +89,13 @@ export interface LoadAssignment {
   truckId: Types.ObjectId;
 }
 
+export type AppointmentChanges = Partial<
+  Pick<
+    Load,
+    'arrivalAtShipper' | 'leftShipper' | 'arrivalAtReceiver' | 'leftReceiver'
+  >
+>;
+
 const oid = (id: string) => new Types.ObjectId(id);
 
 /** All access to the `loads` collection, always within one company. Methods return plain records. */
@@ -200,6 +207,85 @@ export class LoadsRepository {
       .lean<Load>();
   }
 
+  /** A driver's open loads, and their delivered or cancelled ones created in the window. */
+  async listForDriver(
+    companyId: string,
+    driverId: Types.ObjectId,
+    query: ListQuery,
+    closedWindow: { from: Date; to: Date },
+  ) {
+    return findPaginated<Load>(
+      this.loads,
+      query,
+      LOAD_LIST,
+      {
+        companyId: oid(companyId),
+        driverId,
+        $or: [
+          { status: { $nin: ['delivered', 'cancelled'] } },
+          {
+            status: { $in: ['delivered', 'cancelled'] },
+            createdAt: { $gte: closedWindow.from, $lte: closedWindow.to },
+          },
+        ],
+      },
+      {
+        populate: [{ path: 'truckId', select: 'type model' }],
+        endOfDayTo: true,
+      },
+    );
+  }
+
+  async isAssignedTo(
+    id: string,
+    companyId: string,
+    driverId: Types.ObjectId,
+  ): Promise<boolean> {
+    return !!(await this.loads.exists({
+      _id: oid(id),
+      companyId: oid(companyId),
+      driverId,
+    }));
+  }
+
+  /** Appends documents the driver uploaded; only on a load assigned to that driver. */
+  async addDriverDocuments(
+    id: string,
+    companyId: string,
+    driverId: Types.ObjectId,
+    documents: StoredDocument[],
+    updatedBy: string,
+  ) {
+    return this.loads
+      .findOneAndUpdate(
+        { _id: oid(id), companyId: oid(companyId), driverId },
+        {
+          $set: { updatedBy: oid(updatedBy) },
+          $push: { documentsForDriver: { $each: documents } },
+        },
+        { new: true, runValidators: true },
+      )
+      .populate({ path: 'truckId', select: 'type model' })
+      .lean<Load>();
+  }
+
+  /** The driver's appointment times; only on a load assigned to that driver. */
+  async setAppointment(
+    id: string,
+    companyId: string,
+    driverId: Types.ObjectId,
+    changes: AppointmentChanges,
+    updatedBy: string,
+  ) {
+    return this.loads
+      .findOneAndUpdate(
+        { _id: oid(id), companyId: oid(companyId), driverId },
+        { $set: { ...changes, updatedBy: oid(updatedBy) } },
+        { new: true, runValidators: true },
+      )
+      .lean<Load>();
+  }
+
   async findAssignment(id: string, companyId: string, session: ClientSession) {
     return this.loads
       .findOne({ _id: oid(id), companyId: oid(companyId) })
@@ -301,17 +387,17 @@ export class LoadsRepository {
     companyId: string,
     match: { truckId?: string; driverId?: string },
     period: { field: 'createdAt' | 'deliveredAt'; from: Date; to: Date },
-    populate: { driver: string; truck?: string },
+    populate: { driver?: string; truck?: string } = {},
   ) {
-    let query = this.loads
-      .find({
-        companyId: oid(companyId),
-        status: 'delivered',
-        ...(match.truckId ? { truckId: oid(match.truckId) } : {}),
-        ...(match.driverId ? { driverId: oid(match.driverId) } : {}),
-        [period.field]: { $gte: period.from, $lte: period.to },
-      })
-      .populate({ path: 'driverId', select: populate.driver });
+    let query = this.loads.find({
+      companyId: oid(companyId),
+      status: 'delivered',
+      ...(match.truckId ? { truckId: oid(match.truckId) } : {}),
+      ...(match.driverId ? { driverId: oid(match.driverId) } : {}),
+      [period.field]: { $gte: period.from, $lte: period.to },
+    });
+    if (populate.driver)
+      query = query.populate({ path: 'driverId', select: populate.driver });
     if (populate.truck)
       query = query.populate({ path: 'truckId', select: populate.truck });
     return query.lean<Load[]>();

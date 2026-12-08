@@ -101,3 +101,17 @@ repositories are covered by the e2e and integration suites, not by unit tests):
 | identity/auth | 23.7 | 16.7 | 24.0 | 100 (auth), token service covered by its spec |
 | shared/push | 94.3 | 90.9 | 93.8 | 100 |
 | shared/storage | 95.2 | 82.4 | 96.3 | 98.3 |
+
+## Driver portal: driver loads, pay check, FCM tokens (2026-12-08)
+
+- Routes: the 5 driver-load, pay-check and save-fcm-token rows in `inventory.md` (time off follows).
+- Changes from the legacy behaviour: `equivalence.md` §Behaviour changes (document upload fixed, FCM token
+  ownership, company-scoped pay check).
+- A driver reaches only loads assigned to their own driver profile: the repository filters every read and write
+  by `companyId` and `driverId`; another driver's load is 403 (appointment) or 404 (documents), another company's
+  is 404.
+- Document upload to Drive is **unverified** (no credentials): the e2e test covers the path after the upload with
+  `FakeStorage` (`test/support/test-app.ts`) in place of `GoogleDriveService`.
+- Automated: `test/contract/driver-portal.e2e-spec.ts` (15: contract, cross-driver and cross-company access,
+  pay week totals, token ownership), `test/integration/driver-portal.e2e-spec.ts` (3), and unit specs for the
+  three services (14). Postman: `updateLoadAppointment` added to `driverDashboard`.

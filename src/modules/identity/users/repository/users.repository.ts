@@ -57,6 +57,9 @@ export interface ResetCodeState {
 
 const oid = (id: string) => new Types.ObjectId(id);
 
+/** Devices kept per user for push; the oldest token goes first. */
+const MAX_FCM_TOKENS = 10;
+
 /** All access to the `users` collection. Methods return plain records, never Mongoose documents. */
 @Injectable()
 export class UsersRepository {
@@ -272,6 +275,30 @@ export class UsersRepository {
       })
       .select('_id +fcmTokens')
       .lean<{ _id: Types.ObjectId; fcmTokens?: string[] }[]>();
+  }
+
+  /**
+   * Registers a device token for this user only: a device belongs to whoever signed in on it last, so the token is
+   * taken off every other account (their pushes would otherwise reach this device). Keeps the newest tokens.
+   */
+  async addFcmToken(userId: string, token: string): Promise<string[]> {
+    await this.users.updateMany(
+      { fcmTokens: token },
+      { $pull: { fcmTokens: token } },
+    );
+    const user = await this.users
+      .findByIdAndUpdate(
+        oid(userId),
+        {
+          $push: {
+            fcmTokens: { $each: [token], $slice: -MAX_FCM_TOKENS },
+          },
+        },
+        { new: true },
+      )
+      .select('+fcmTokens')
+      .lean<Pick<User, 'fcmTokens'>>();
+    return user?.fcmTokens ?? [];
   }
 
   async removeFcmTokens(tokens: readonly string[]): Promise<void> {

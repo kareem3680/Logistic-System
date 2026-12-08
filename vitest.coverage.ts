@@ -24,6 +24,9 @@ export const PORTED_MODULES = [
   'dispatch/loads',
   'dispatch/settings',
   'dispatch/summary',
+  'driver-portal/driver-loads',
+  'driver-portal/pay-check',
+  'driver-portal/fcm-tokens',
 ];
 
 export const MODULE_FLOOR = {

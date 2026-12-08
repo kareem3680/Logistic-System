@@ -9,6 +9,11 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
 import { UsersRepository } from '../../src/modules/identity/users/repository/users.repository.js';
+import {
+  GoogleDriveService,
+  type StoredDocument,
+  type UploadedFile,
+} from '../../src/shared/storage/google-drive.service.js';
 
 export interface TestApp {
   app: NestExpressApplication;
@@ -18,14 +23,21 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-/** The whole application, as `main.ts` builds it, with mail kept in memory. */
+/**
+ * The whole application, as `main.ts` builds it, with mail kept in memory. `storage` replaces Google Drive for tests
+ * of the paths after an upload; without it, Drive is unconfigured and uploads answer 503.
+ */
 export async function createTestApp(
-  options: { throttle?: boolean } = {},
+  options: { throttle?: boolean; storage?: FakeStorage } = {},
 ): Promise<TestApp> {
   const mail = new InMemoryMailTransport();
   let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MailTransport)
     .useValue(mail);
+  if (options.storage)
+    builder = builder
+      .overrideProvider(GoogleDriveService)
+      .useValue(options.storage);
   if (!options.throttle) {
     // The throttler's guard is registered with APP_GUARD, so it is switched off through its options.
     builder = builder.overrideProvider(getOptionsToken()).useValue({
@@ -57,6 +69,30 @@ export async function createTestApp(
       await app.close();
     },
   };
+}
+
+/** Google Drive stand-in: every upload is "stored" with predictable links, and removals are recorded. */
+export class FakeStorage {
+  readonly removed: string[] = [];
+  private next = 0;
+
+  upload(files: readonly UploadedFile[]): Promise<StoredDocument[]> {
+    return Promise.resolve(
+      files.map(() => {
+        const fileId = `fake-${++this.next}`;
+        return {
+          fileId,
+          viewLink: `https://files.test/${fileId}/view`,
+          downloadLink: `https://files.test/${fileId}/download`,
+        };
+      }),
+    );
+  }
+
+  removeQuietly(fileIds: readonly string[]): Promise<void> {
+    this.removed.push(...fileIds);
+    return Promise.resolve();
+  }
 }
 
 export const SUPER_ADMIN = { email: 'root@e2e.test', password: 'Root12345' };

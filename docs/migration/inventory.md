@@ -77,11 +77,11 @@ Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet p
 
 | Method | Path | Legacy auth | Target | Status |
 | --- | --- | --- | --- | --- |
-| GET | /driver-dashboard/driver-load | driver | `driver-portal/driver-loads` | planned |
-| POST | /driver-dashboard/driver-load/add-documents/:id | driver (multipart PDFs) | `driver-portal/driver-loads` | planned |
-| PATCH | /driver-dashboard/driver-load/update-appointment/:id | driver | `driver-portal/driver-loads` | planned |
-| GET | /driver-dashboard/pay-check | driver | `driver-portal/paychecks` | planned |
-| POST | /driver-dashboard/save-fcm-token | protect (any role) | `driver-portal/fcm-tokens` | planned |
+| GET | /driver-dashboard/driver-load | driver | `driver-portal/driver-loads` | ported |
+| POST | /driver-dashboard/driver-load/add-documents/:id | driver (multipart PDFs, `documents` or `documentsForDriver`) | `driver-portal/driver-loads` | ported |
+| PATCH | /driver-dashboard/driver-load/update-appointment/:id | driver | `driver-portal/driver-loads` | ported |
+| GET | /driver-dashboard/pay-check | driver | `driver-portal/pay-check` | ported |
+| POST | /driver-dashboard/save-fcm-token | protect (any role) | `driver-portal/fcm-tokens` | ported |
 | POST | /driver-dashboard/time-off | driver | `driver-portal/time-off` | planned |
 | GET | /driver-dashboard/time-off/my | driver | `driver-portal/time-off` | planned |
 | PATCH | /driver-dashboard/time-off/cancel/:id | driver | `driver-portal/time-off` | planned |

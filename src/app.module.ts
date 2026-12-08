@@ -13,6 +13,7 @@ import { HealthModule } from './health/health.module.js';
 import { CommunicationModule } from './modules/communication/communication.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { DispatchModule } from './modules/dispatch/dispatch.module.js';
+import { DriverPortalModule } from './modules/driver-portal/driver-portal.module.js';
 import { FleetModule } from './modules/fleet/fleet.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { WorkspaceModule } from './modules/workspace/workspace.module.js';
@@ -61,6 +62,7 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
     WorkspaceModule,
     CommunicationModule,
     DispatchModule,
+    DriverPortalModule,
   ],
   controllers: [AppController],
   providers: [

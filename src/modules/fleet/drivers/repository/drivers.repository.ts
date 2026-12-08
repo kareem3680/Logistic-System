@@ -87,6 +87,17 @@ export class DriversRepository {
       .lean<Driver>();
   }
 
+  /** The driver profile of a signed-in user, with the truck the pay check shows. */
+  async findByUser(userId: string, companyId: string) {
+    return this.drivers
+      .findOne({ user: oid(userId), companyId: oid(companyId) })
+      .populate({
+        path: 'assignedTruck',
+        select: 'year capacity plateNumber type',
+      })
+      .lean<Driver>();
+  }
+
   async exists(id: string, companyId: string): Promise<boolean> {
     return !!(await this.drivers.exists({
       _id: id,
