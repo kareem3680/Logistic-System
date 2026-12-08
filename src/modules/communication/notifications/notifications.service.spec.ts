@@ -7,6 +7,14 @@ import { TenantService } from '../../../shared/tenant/tenant.service.js';
 import { UsersRepository } from '../../identity/users/repository/users.repository.js';
 import { NotificationsService } from './notifications.service.js';
 import { NotificationsRepository } from './repository/notifications.repository.js';
+import type { Notification } from '../entities/notification.schema.js';
+import {
+  double,
+  hex,
+  oid,
+  record,
+  tenantOf,
+} from '../../../../test/support/unit.js';
 
 describe('NotificationsService.notify', () => {
   const companyId = new Types.ObjectId().toHexString();
@@ -78,5 +86,94 @@ describe('NotificationsService.notify', () => {
       service.notify(companyId, { title: 'T', message: 'M' }),
     ).resolves.toMatchObject({ title: 'T' });
     expect(users.removeFcmTokens).not.toHaveBeenCalled();
+  });
+});
+
+describe('NotificationsService for the caller', () => {
+  const stored = (over: Partial<Notification> = {}) =>
+    record<Notification>({
+      _id: oid(),
+      title: 'T',
+      message: 'M',
+      readBy: [],
+      ...over,
+    });
+  let notifications: ReturnType<typeof double<NotificationsRepository>>;
+  let users: ReturnType<typeof double<UsersRepository>>;
+  let tenant: ReturnType<typeof tenantOf>;
+  let companyId: string;
+  let service: NotificationsService;
+
+  beforeEach(() => {
+    notifications = double<NotificationsRepository>({
+      findPopulated: vi.fn(async () => null),
+    });
+    users = double<UsersRepository>();
+    tenant = tenantOf({ role: 'employee' });
+    companyId = tenant.companyId();
+    service = new NotificationsService(
+      notifications,
+      users,
+      double<PushService>(),
+      double<EventEmitter2>(),
+      tenant,
+    );
+  });
+
+  it('create refuses recipients outside the company and stores nothing', async () => {
+    const a = hex();
+    const b = hex();
+    users.countInCompanyByIds = vi.fn(async () => 1);
+    notifications.create = vi.fn();
+    await expect(
+      service.create({ title: 'T', message: 'M', toUser: [a, b, a] }),
+    ).rejects.toThrow('One or more users not found or not in your company');
+    expect(users.countInCompanyByIds).toHaveBeenCalledWith([a, b], companyId);
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+
+  it('create stores the caller as sender in the caller company without delivering', async () => {
+    notifications.create = vi.fn(async () => stored());
+    await service.create({ title: 'T', message: 'M' });
+    expect(notifications.create).toHaveBeenCalledWith(
+      { title: 'T', message: 'M', from: tenant.user().id },
+      companyId,
+    );
+  });
+
+  it('list reads as the caller, with role and company', async () => {
+    notifications.list = vi.fn(async () => ({
+      results: 1,
+      data: [stored()],
+      paginationResult: {
+        currentPage: 1,
+        limit: 10,
+        totalDocs: 1,
+        totalPages: 1,
+      },
+      filter: {},
+    }));
+    const result = await service.list({});
+    expect(notifications.list.mock.calls[0]?.[0]).toEqual({
+      id: tenant.user().id,
+      role: 'employee',
+      companyId,
+    });
+    expect(result.data).toHaveLength(1);
+  });
+
+  it('markRead answers 404 for a notification not addressed to the caller', async () => {
+    notifications.markRead = vi.fn(async () => null);
+    await expect(service.markRead(hex())).rejects.toThrow(
+      "Notification not found or you don't have permission",
+    );
+  });
+
+  it('markAllRead reports how many changed', async () => {
+    notifications.markAllRead = vi.fn(async () => 4);
+    await expect(service.markAllRead()).resolves.toEqual({
+      success: true,
+      modifiedCount: 4,
+    });
   });
 });
