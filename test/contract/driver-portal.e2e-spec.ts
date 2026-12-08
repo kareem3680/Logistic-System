@@ -46,6 +46,8 @@ describe('Driver portal contract and isolation (e2e)', () => {
   let unlinked: Record<string, string>;
   let loadId: string;
   let otherLoadId: string;
+  let driverProfile: string;
+  let lastTruck: string;
 
   const http = () => t.http();
   const DRIVER_LOADS = '/api/v1/driver-dashboard/driver-load';
@@ -72,13 +74,13 @@ describe('Driver portal contract and isolation (e2e)', () => {
     driverProfile: string,
     plate: string,
   ) => {
-    const truck = idOf(
+    const truck = (lastTruck = idOf(
       await http()
         .post('/api/v1/trucks')
         .set(bearer(tenant.adminToken))
         .send(truckBody(plate))
         .expect(201),
-    );
+    ));
     return idOf(
       await http()
         .post('/api/v1/loads')
@@ -101,6 +103,7 @@ describe('Driver portal contract and isolation (e2e)', () => {
     const two = await driverWithProfile(alpha, 'two@alpha.test', 'DP-2');
     const three = await driverWithProfile(beta, 'three@beta.test', 'DP-3');
     driver = one.token;
+    driverProfile = one.profile;
     otherDriver = two.token;
     betaDriver = three.token;
     unlinked = bearer(
@@ -108,7 +111,9 @@ describe('Driver portal contract and isolation (e2e)', () => {
     );
     loadId = await addLoad(alpha, 'DP-L1', one.profile, 'DPT001');
     otherLoadId = await addLoad(alpha, 'DP-L2', two.profile, 'DPT002');
+    const otherTruck = lastTruck;
     await addLoad(beta, 'DP-L3', three.profile, 'DPT003');
+    lastTruck = otherTruck;
   });
   afterAll(() => t.close());
 
@@ -338,6 +343,38 @@ describe('Driver portal contract and isolation (e2e)', () => {
     it('400 without a token', async () => {
       await http().post(url).set(driver).send({}).expect(400);
       await http().post(url).set(driver).send({ fcmToken: 42 }).expect(400);
+    });
+  });
+
+  describe('deleting a driver or truck that loads reference', () => {
+    it('answers 409 and keeps the record; deactivating it still works', async () => {
+      const driverRes = await http()
+        .delete(`/api/v1/drivers/${driverProfile}`)
+        .set(admin)
+        .expect(409);
+      expect((driverRes.body as { message: string }).message).toBe(
+        "This driver is used by 1 loads and cannot be deleted. Set its status to 'inactive' instead.",
+      );
+      const truckRes = await http()
+        .delete(`/api/v1/trucks/${lastTruck}`)
+        .set(admin)
+        .expect(409);
+      expect((truckRes.body as { message: string }).message).toMatch(
+        /^This truck is used by 1 loads/,
+      );
+      await http()
+        .get(`/api/v1/drivers/${driverProfile}`)
+        .set(admin)
+        .expect(200);
+      await http()
+        .patch(`/api/v1/drivers/${driverProfile}`)
+        .set(admin)
+        .send({ status: 'inactive' })
+        .expect(200);
+      await http()
+        .delete(`/api/v1/drivers/${driverProfile}`)
+        .set(bearer(beta.adminToken))
+        .expect(404);
     });
   });
 });

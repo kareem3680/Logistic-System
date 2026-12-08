@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -14,6 +15,7 @@ import {
   type UploadedFile,
 } from '../../../shared/storage/google-drive.service.js';
 import { TenantService } from '../../../shared/tenant/tenant.service.js';
+import { LoadsRepository } from '../../dispatch/loads/repository/loads.repository.js';
 import { UsersRepository } from '../../identity/users/repository/users.repository.js';
 import { TrucksRepository } from '../trucks/repository/trucks.repository.js';
 import {
@@ -37,6 +39,7 @@ export class DriversService {
     private readonly drive: GoogleDriveService,
     private readonly cache: CacheService,
     private readonly tenant: TenantService,
+    private readonly loads: LoadsRepository,
   ) {}
 
   list(query: ListQuery) {
@@ -120,6 +123,11 @@ export class DriversService {
 
   async remove(id: string) {
     const companyId = this.tenant.companyId();
+    const loads = await this.loads.countReferencing('driverId', id, companyId);
+    if (loads > 0)
+      throw new ConflictException(
+        `This driver is used by ${loads} loads and cannot be deleted. Set its status to 'inactive' instead.`,
+      );
     if (!(await this.drivers.delete(id, companyId)))
       throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.drivers);

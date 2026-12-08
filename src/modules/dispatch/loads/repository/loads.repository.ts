@@ -236,6 +236,18 @@ export class LoadsRepository {
     );
   }
 
+  /** Loads in the company that point at this driver or truck, whatever their status. */
+  async countReferencing(
+    field: 'driverId' | 'truckId',
+    id: string,
+    companyId: string,
+  ): Promise<number> {
+    return this.loads.countDocuments({
+      [field]: new Types.ObjectId(id),
+      companyId: new Types.ObjectId(companyId),
+    });
+  }
+
   async isAssignedTo(
     id: string,
     companyId: string,

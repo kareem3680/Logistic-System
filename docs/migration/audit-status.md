@@ -13,7 +13,7 @@ scheduling are not ported yet; each item is re-checked when they are.
 | 5 | Dependency comparison | Done; no upgrade applied |
 | 6 | Health checks | Done (liveness and readiness split) |
 | 7 | Graceful shutdown | Done for what exists; workers and queues not applicable yet |
-| 8 | Soft delete per entity | Legacy behaviour kept (hard delete); decision open |
+| 8 | Soft delete per entity | Decided 2026-12-08: no soft delete; drivers and trucks with loads cannot be deleted (409), deactivate them instead |
 | 9 | Route-removal consumer audit | No route removed; 1 route disabled, consumer unconfirmed |
 | 10 | Observability inventory | Instrumented; telemetry unverified (app not linked) |
 
@@ -118,15 +118,16 @@ scheduler and the Socket.IO gateway get shutdown handling when they are ported.
 | Entity | Today (legacy kept) | Risk |
 | --- | --- | --- |
 | Company, User | deactivate (`active: false`); no delete route | none |
-| Driver, Truck | hard delete; loads keep the id | load responses show no driver or truck after a delete |
+| Driver, Truck | delete refused with 409 while any load in the company references it; retire with `status: 'inactive'`; unreferenced ones are still deleted | none for loads; a load created between the check and the delete is not caught (no foreign keys in MongoDB) |
 | Customer, Palette | hard delete | low |
 | Load | no delete; `cancelled` status | none |
 | Comment | hard delete (subdocument) | low |
 | Notification | no delete route; retention purge planned | intended |
-| Maintenance, Service center, Time off | to be ported (legacy: hard delete; service centers have `active`) | checked when ported |
+| Time off | no delete route; `cancelled` status | none |
+| Maintenance, Service center | to be ported (legacy: hard delete; service centers have `active`) | checked when ported |
 
-Decision needed: keep hard deletes (current), refuse deleting a driver or truck that has loads (409), or soft-delete
-drivers and trucks. Until you decide, the legacy behaviour stays.
+Decision (user, 2026-12-08): refuse the delete while loads reference the driver or truck, and deactivate it to retire
+it, as companies and users are; no soft delete for drivers or trucks.
 
 ## 9. Route-removal consumer audit
 

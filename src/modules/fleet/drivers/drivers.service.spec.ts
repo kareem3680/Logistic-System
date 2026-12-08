@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -17,6 +17,7 @@ import {
 } from '../../../shared/storage/google-drive.service.js';
 import { UsersRepository } from '../../identity/users/repository/users.repository.js';
 import type { Driver } from '../entities/driver.schema.js';
+import { LoadsRepository } from '../../dispatch/loads/repository/loads.repository.js';
 import { TrucksRepository } from '../trucks/repository/trucks.repository.js';
 import { DriversService } from './drivers.service.js';
 import { DriversRepository } from './repository/drivers.repository.js';
@@ -44,6 +45,7 @@ describe('DriversService', () => {
   let trucks: ReturnType<typeof double<TrucksRepository>>;
   let users: ReturnType<typeof double<UsersRepository>>;
   let drive: ReturnType<typeof double<GoogleDriveService>>;
+  let loads: ReturnType<typeof double<LoadsRepository>>;
   let cache: ReturnType<typeof passThroughCache>;
   let tenant: ReturnType<typeof tenantOf>;
   let companyId: string;
@@ -68,10 +70,21 @@ describe('DriversService', () => {
       findInCompany: vi.fn(async () => record<UserRecord>({ role: 'driver' })),
     });
     drive = double<GoogleDriveService>();
+    loads = double<LoadsRepository>({
+      countReferencing: vi.fn(async () => 0),
+    });
     cache = passThroughCache();
     tenant = tenantOf({ role: 'admin' });
     companyId = tenant.companyId();
-    service = new DriversService(drivers, trucks, users, drive, cache, tenant);
+    service = new DriversService(
+      drivers,
+      trucks,
+      users,
+      drive,
+      cache,
+      tenant,
+      loads,
+    );
   });
 
   it('findOne caches per company and answers 404 for a driver outside it', async () => {
@@ -188,6 +201,22 @@ describe('DriversService', () => {
     drivers.update = vi.fn(async () => driver());
     await service.update(hex(), { name: 'Dana' }, []);
     expect(drivers.update.mock.calls[0]?.[4]).toEqual([]);
+  });
+
+  it('refuses to delete a driver that loads reference, and deletes nothing', async () => {
+    const id = hex();
+    loads.countReferencing = vi.fn(async () => 2);
+    drivers.delete = vi.fn(async () => true);
+    await expect(service.remove(id)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.remove(id)).rejects.toThrow(
+      "This driver is used by 2 loads and cannot be deleted. Set its status to 'inactive' instead.",
+    );
+    expect(loads.countReferencing).toHaveBeenCalledWith(
+      'driverId',
+      id,
+      companyId,
+    );
+    expect(drivers.delete).not.toHaveBeenCalled();
   });
 
   it('remove deletes within the company and clears the cache', async () => {

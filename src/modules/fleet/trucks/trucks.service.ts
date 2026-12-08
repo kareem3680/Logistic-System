@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -8,6 +9,7 @@ import { Types } from 'mongoose';
 import type { ListQuery } from '../../../common/dto/list-query.schema.js';
 import { CacheService } from '../../../shared/cache/cache.service.js';
 import { CACHE } from '../../../shared/cache/cache-namespaces.js';
+import { LoadsRepository } from '../../dispatch/loads/repository/loads.repository.js';
 import { TenantService } from '../../../shared/tenant/tenant.service.js';
 import { DriversRepository } from '../drivers/repository/drivers.repository.js';
 import {
@@ -29,6 +31,7 @@ export class TrucksService {
     private readonly drivers: DriversRepository,
     private readonly cache: CacheService,
     private readonly tenant: TenantService,
+    private readonly loads: LoadsRepository,
   ) {}
 
   list(query: ListQuery) {
@@ -97,6 +100,11 @@ export class TrucksService {
 
   async remove(id: string) {
     const companyId = this.tenant.companyId();
+    const loads = await this.loads.countReferencing('truckId', id, companyId);
+    if (loads > 0)
+      throw new ConflictException(
+        `This truck is used by ${loads} loads and cannot be deleted. Set its status to 'inactive' instead.`,
+      );
     if (!(await this.trucks.delete(id, companyId)))
       throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.trucks);

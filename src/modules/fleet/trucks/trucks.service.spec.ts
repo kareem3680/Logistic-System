@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -10,6 +10,7 @@ import {
   tenantOf,
 } from '../../../../test/support/unit.js';
 import { CACHE } from '../../../shared/cache/cache-namespaces.js';
+import { LoadsRepository } from '../../dispatch/loads/repository/loads.repository.js';
 import { DriversRepository } from '../drivers/repository/drivers.repository.js';
 import type { Truck } from '../entities/truck.schema.js';
 import { TrucksRepository } from './repository/trucks.repository.js';
@@ -37,6 +38,7 @@ const createBody = {
 describe('TrucksService', () => {
   let trucks: ReturnType<typeof double<TrucksRepository>>;
   let drivers: ReturnType<typeof double<DriversRepository>>;
+  let loads: ReturnType<typeof double<LoadsRepository>>;
   let cache: ReturnType<typeof passThroughCache>;
   let tenant: ReturnType<typeof tenantOf>;
   let companyId: string;
@@ -45,10 +47,13 @@ describe('TrucksService', () => {
   beforeEach(() => {
     trucks = double<TrucksRepository>();
     drivers = double<DriversRepository>();
+    loads = double<LoadsRepository>({
+      countReferencing: vi.fn(async () => 0),
+    });
     cache = passThroughCache();
     tenant = tenantOf({ role: 'admin' });
     companyId = tenant.companyId();
-    service = new TrucksService(trucks, drivers, cache, tenant);
+    service = new TrucksService(trucks, drivers, cache, tenant, loads);
   });
 
   it('lists the caller company trucks with their status stats', async () => {
@@ -170,12 +175,29 @@ describe('TrucksService', () => {
     expect(cache.invalidate).toHaveBeenCalledWith(companyId, CACHE.trucks);
   });
 
+  it('refuses to delete a truck that loads reference, and deletes nothing', async () => {
+    const id = hex();
+    loads.countReferencing = vi.fn(async () => 2);
+    trucks.delete = vi.fn(async () => true);
+    await expect(service.remove(id)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.remove(id)).rejects.toThrow(
+      "This truck is used by 2 loads and cannot be deleted. Set its status to 'inactive' instead.",
+    );
+    expect(loads.countReferencing).toHaveBeenCalledWith(
+      'truckId',
+      id,
+      companyId,
+    );
+    expect(trucks.delete).not.toHaveBeenCalled();
+  });
+
   it('refuses a caller without a company', async () => {
     service = new TrucksService(
       trucks,
       drivers,
       cache,
       tenantOf({ role: 'admin', companyId: null }),
+      loads,
     );
     await expect(service.remove(hex())).rejects.toThrow('Company not found');
   });
