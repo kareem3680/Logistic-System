@@ -161,5 +161,13 @@ that same ID as `X-Request-Id` on every response, refused and unknown routes inc
 browsers. `test/contract/request-id.e2e-spec.ts` checks the header equals the trace ID inside the request, also for
 25 concurrent requests.
 
-Gaps: push, Drive and email latency are not measured separately. Nothing is sent to Observe until `OBSERVE_APP_KEY` is set, so none of the above is verified as
-reaching Observe.
+Gaps: push, Drive and email latency are not measured separately.
+
+Observe link (2026-12-08): the project is linked (`OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in `.env`, written by
+`npx @nestjs/observe link`). `ObserveModule.forRoot()` takes no keys: Observe reads both variables when AppModule is
+imported, so every start script loads `.env` first (`nest start --env-file .env`,
+`node --env-file-if-exists=.env dist/main`); before this, `npm start` imported AppModule before `@nestjs/config` read
+`.env` and sent nothing. A local run of the build against the disposable containers logged "Observe is connected: the
+collector accepted this app's first batch" and served traffic tagged `observe-check-*` (401, 400, 404 and 200 responses,
+log lines carrying the same trace IDs). Confirmation in the Observe dashboard is pending with the project owner; until
+then item 5 is not done.

@@ -193,3 +193,13 @@ repositories are covered by the e2e and integration suites, not by unit tests):
 - Automated: `test/contract/request-id.e2e-spec.ts` (5: header equals the trace ID in the handler, incoming id kept,
   malformed id replaced, 25 concurrent requests kept apart, refused and unknown routes, CORS exposure) and a unit spec
   for the three branches.
+
+## Observe link (2026-12-08)
+
+- Start scripts load `.env` before AppModule is imported (`nest start --env-file .env`; production
+  `node --env-file-if-exists=.env dist/main`, so a container that gets its variables from the environment still starts
+  without the file). Variables already set in the environment win over the file, as with `@nestjs/config`.
+- `ObserveModule.forRoot()` no longer passes `appKey`/`appSecret`: Observe falls back to `OBSERVE_APP_KEY` and
+  `OBSERVE_APP_SECRET` itself (its documented pattern), read at import time.
+- Local check: build run with `MONGODB_URI`/`REDIS_URL` pointed at the disposable containers; the agent reported the
+  first batch accepted. Dashboard confirmation pending.

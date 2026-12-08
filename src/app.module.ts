@@ -29,9 +29,9 @@ import { TenantModule } from './shared/tenant/tenant.module.js';
 
 @Module({
   imports: [
+    // appKey and appSecret default to OBSERVE_APP_KEY and OBSERVE_APP_SECRET, read when this module is imported:
+    // the start scripts load .env first (--env-file).
     ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? '',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? '',
       serviceId: 'api',
       http: { ignore: ['/health', '/ready'] },
     }),
