@@ -119,6 +119,7 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 | Push to a user both addressed and in an addressed role | sent twice | once per token | duplicates |
 | FCM failures | every failed token was removed, transient errors included | only tokens FCM reports as unregistered or invalid are removed | an FCM outage wiped every token |
 | Notifications | added index `{ companyId, createdAt }` | | retention job and lists |
+| Drivers, users, customers, trucks, loads | added indexes `{ companyId, createdAt: -1 }` on each; drivers `{ user, companyId }`; users `{ companyId, role }` (additive, built by Mongoose at startup; nothing dropped) | | query-plan audit 2026-12-08: company lists, driver-of-user and notification recipients were collection scans; the reversed loads index `{ createdAt, companyId }` is kept until it is reviewed with backlog task 2 |
 
 ## Known limitations kept from the legacy schema
 

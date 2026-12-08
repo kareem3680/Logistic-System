@@ -111,13 +111,8 @@ export class LoadsRepository {
         this.loads.countDocuments({ $and: [result.filter, { status }] }),
       ),
     ]);
-    const [
-      total,
-      pending = 0,
-      inTransit = 0,
-      delivered = 0,
-      cancelled = 0,
-    ] = counts;
+    const [total, pending = 0, inTransit = 0, delivered = 0, cancelled = 0] =
+      counts;
     return {
       ...result,
       stats: { total, pending, inTransit, delivered, cancelled },

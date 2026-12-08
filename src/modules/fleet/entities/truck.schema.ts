@@ -66,6 +66,8 @@ export const TruckSchema = new Schema(
   { timestamps: true },
 );
 
+TruckSchema.index({ companyId: 1, createdAt: -1 });
+
 export type Truck = InferSchemaType<typeof TruckSchema> & {
   _id: Types.ObjectId;
   createdAt: Date;

@@ -101,6 +101,7 @@ LoadSchema.index({ driverId: 1, companyId: 1 });
 LoadSchema.index({ truckId: 1, companyId: 1 });
 LoadSchema.index({ status: 1, companyId: 1 });
 LoadSchema.index({ createdAt: -1, companyId: 1 });
+LoadSchema.index({ companyId: 1, createdAt: -1 });
 
 export type Load = InferSchemaType<typeof LoadSchema> & {
   _id: Types.ObjectId;

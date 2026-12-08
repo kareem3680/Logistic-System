@@ -35,6 +35,8 @@ export const CustomerSchema = new Schema(
   { timestamps: true },
 );
 
+CustomerSchema.index({ companyId: 1, createdAt: -1 });
+
 export type Customer = InferSchemaType<typeof CustomerSchema> & {
   _id: Types.ObjectId;
   createdAt: Date;

@@ -51,6 +51,9 @@ export const UserSchema = new Schema(
   { timestamps: true },
 );
 
+UserSchema.index({ companyId: 1, role: 1 });
+UserSchema.index({ companyId: 1, createdAt: -1 });
+
 /** bcrypt cost for new hashes; hashes made by the Express app (cost 8) still verify and are upgraded at sign-in. */
 export const PASSWORD_COST = 12;
 

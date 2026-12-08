@@ -43,6 +43,9 @@ export const DriverSchema = new Schema(
   { timestamps: true },
 );
 
+DriverSchema.index({ companyId: 1, createdAt: -1 });
+DriverSchema.index({ user: 1, companyId: 1 });
+
 export type Driver = InferSchemaType<typeof DriverSchema> & {
   _id: Types.ObjectId;
   createdAt: Date;
