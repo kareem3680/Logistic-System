@@ -47,6 +47,9 @@ There is no runtime switch between the two stacks: the legacy app can't run from
   ported with chat. Until then **not delivered by socket**.
 - FCM: unit-tested with a mocked `PushService` (distinct tokens, stale-token pruning, failure isolation); a real
   FCM send is **unverified** (no Firebase credentials here).
+- Fixed 2026-12-08: `PushService` replaced a real newline with itself instead of turning the escaped `\n` of
+  `FIREBASE_PRIVATE_KEY` into newlines, as the legacy `firebase.js` did. A key set with escaped newlines (the
+  usual form on hosting platforms) would have been an invalid PEM. `push.service.spec.ts` covers it.
 - Automated: `test/contract/notifications.e2e-spec.ts` (contract, recipients, per-reader state, cross-company
   reads and marks) and `notifications.service.spec.ts`; 70 e2e and 8 unit tests green on 2026-12-07.
 

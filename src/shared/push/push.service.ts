@@ -41,7 +41,7 @@ export class PushService implements OnApplicationShutdown {
           credential: cert({
             projectId,
             clientEmail,
-            privateKey: privateKey.replace(/\n/g, '\n'),
+            privateKey: privateKey.replace(/\\n/g, '\n'),
           }),
         },
         'push',
