@@ -16,6 +16,8 @@ export const PORTED_MODULES = [
   'identity/users',
   'fleet/drivers',
   'fleet/trucks',
+  'fleet/maintenance',
+  'fleet/service-centers',
   'crm/customers',
   'crm/job-applications',
   'workspace/palettes',

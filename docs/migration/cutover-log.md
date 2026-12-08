@@ -128,3 +128,16 @@ repositories are covered by the e2e and integration suites, not by unit tests):
 - Automated: `test/contract/time-off.e2e-spec.ts` (9, including the reminder through the real `@OnOneInstance`
   wrapper), `test/integration/time-off.e2e-spec.ts` (4), unit specs for the service and the reminder (14).
   Postman: the 5 existing requests match; no change.
+
+## Fleet: maintenance and service centers (2026-12-08)
+
+- Routes: the 2 maintenance and 6 service-center rows in `inventory.md`; the maintenance part of the legacy 10:00 job
+  (`fleet/maintenance/maintenance-reminders.service.ts`, `@Cron` + `@OnOneInstance` + `@WithoutOverlapping`).
+- Changes from the legacy behaviour: `equivalence.md` §Behaviour changes (field whitelist, versioned update with 409,
+  per-entry reminder bookkeeping, zero mileage, UTC due dates, service-center reads limited to the company).
+- Trucks and service centers named in a maintenance must belong to the caller's company (404 otherwise); every read and
+  write is scoped by `companyId`. The daily check reads across companies and notifies each maintenance's own company.
+- Automated: `test/contract/maintenance.e2e-spec.ts` (11, including the daily check by date and by mileage),
+  `test/integration/maintenance.e2e-spec.ts` (5: version check, bookkeeping leaves the version, cross-company scan,
+  service center scoping), unit specs for both services and the check (20).
+  Postman: `Service Centers` folder added (6 requests, `:id` path variables); the 5 maintenance requests match.

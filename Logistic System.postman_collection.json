@@ -1260,6 +1260,236 @@
 			]
 		},
 		{
+			"name": "Service Centers",
+			"item": [
+				{
+					"name": "createServiceCenter",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"North Garage\",\n    \"city\": \"Dallas\",\n    \"state\": \"TX\",\n    \"address\": \"100 Main Street\",\n    \"location\": {\n        \"coordinates\": [\n            -96.8,\n            32.78\n        ]\n    },\n    \"phone\": \"5551234\",\n    \"email\": \"garage@example.com\",\n    \"services\": [\n        \"oil\",\n        \"tires\"\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{MainHost}}/api/v1/service-centers",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"service-centers"
+							]
+						},
+						"description": "Admin or employee. 201 { status, data }."
+					},
+					"response": []
+				},
+				{
+					"name": "getAllServiceCenters",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/service-centers",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"service-centers"
+							]
+						},
+						"description": "Any signed-in company user. { status, results, stats: { total, active, inactive }, data, paginationResult }."
+					},
+					"response": []
+				},
+				{
+					"name": "getServiceCentersStats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/service-centers/stats",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"service-centers",
+								"stats"
+							]
+						},
+						"description": "Admin. { status, data: { total, active, inactive, uniqueCities, avgServicesPerCenter } }."
+					},
+					"response": []
+				},
+				{
+					"name": "getSingleServiceCenter",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/service-centers/:id",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"service-centers",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "",
+									"description": "Service center id"
+								}
+							]
+						},
+						"description": "Any signed-in company user."
+					},
+					"response": []
+				},
+				{
+					"name": "updateServiceCenter",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"active\": false,\n    \"city\": \"Austin\"\n}"
+						},
+						"url": {
+							"raw": "{{MainHost}}/api/v1/service-centers/:id",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"service-centers",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "",
+									"description": "Service center id"
+								}
+							]
+						},
+						"description": "Admin or employee. Only the fields sent change."
+					},
+					"response": []
+				},
+				{
+					"name": "deleteServiceCenter",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/service-centers/:id",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"service-centers",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "",
+									"description": "Service center id"
+								}
+							]
+						},
+						"description": "Admin. 204 with no body."
+					},
+					"response": []
+				}
+			]
+		},
+		{
 			"name": "driverDashboard",
 			"item": [
 				{

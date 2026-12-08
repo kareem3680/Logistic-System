@@ -85,6 +85,21 @@ export class TrucksRepository {
       .lean<Truck>();
   }
 
+  /** Plate numbers of the given trucks that belong to the company, by truck id; trucks elsewhere are left out. */
+  async platesInCompany(
+    ids: readonly string[],
+    companyId: string,
+  ): Promise<Map<string, string>> {
+    const trucks = await this.trucks
+      .find({
+        _id: { $in: ids.map(oid) },
+        companyId: oid(companyId),
+      })
+      .select('plateNumber')
+      .lean<Pick<Truck, '_id' | 'plateNumber'>[]>();
+    return new Map(trucks.map((t) => [String(t._id), t.plateNumber]));
+  }
+
   /** The truck's status, or null when it is not in the company. */
   async statusOf(
     id: string,

@@ -124,7 +124,8 @@ scheduler and the Socket.IO gateway get shutdown handling when they are ported.
 | Comment | hard delete (subdocument) | low |
 | Notification | no delete route; retention purge planned | intended |
 | Time off | no delete route; `cancelled` status | none |
-| Maintenance, Service center | to be ported (legacy: hard delete; service centers have `active`) | checked when ported |
+| Maintenance | hard delete (legacy) | low: nothing references a maintenance |
+| Service center | hard delete (legacy); retire with `active: false` | a deleted center disappears from the maintenances that named it (they show none) |
 
 Decision (user, 2026-12-08): refuse the delete while loads reference the driver or truck, and deactivate it to retire
 it, as companies and users are; no soft delete for drivers or trucks.
