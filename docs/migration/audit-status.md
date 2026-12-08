@@ -67,8 +67,8 @@ comments, job applications, and the time-off and maintenance creates.
 
 Plan: `@nestjs/idempotency` (`Idempotency-Key` header, Redis store) on `POST /notifications/send` and on the
 driver-portal time-off create, the two writes a mobile client retries. It is optional for clients, so the contract
-does not change. The scheduled reminders are made idempotent by `@OnOneInstance` plus a "reminded" marker, so a
-rerun sends nothing twice. Not started: it needs the package added (NestJS-first, docs.nestjs.com/reliability/idempotency);
+does not change. The scheduled jobs run on one instance (`@OnOneInstance`); the maintenance check also marks what it reminded
+about each day, so a rerun sends nothing twice, while a same-day rerun of the time-off reminder would resend. Not started: it needs the package added (NestJS-first, docs.nestjs.com/reliability/idempotency);
 backlog 8.
 
 ## 4. 90-day notification retention
