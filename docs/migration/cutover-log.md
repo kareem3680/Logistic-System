@@ -6,7 +6,8 @@ changes listed in `equivalence.md`, and its tenant isolation is checked.
 
 There is no runtime switch between the two stacks: the legacy app can't run from this tree (see
 `equivalence.md`), so the NestJS module replaces the legacy one when it lands. The legacy code stays in
-`src/legacy/` for reference until every module is cut over.
+`src/legacy/` for reference until every module is cut over. Every module is cut over; the folder was deleted after
+`af216c6` and stays readable in history (`git show af216c6:src/legacy/<path>`).
 
 ## Identity: auth, users, companies, passwords
 

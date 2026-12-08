@@ -4,7 +4,7 @@ import type { CoverageOptions } from 'vitest/node';
 export const coverageBase = {
   provider: 'v8',
   include: ['src/**/*.ts'],
-  exclude: ['src/legacy/**', 'src/**/*.spec.ts', 'src/main.ts'],
+  exclude: ['src/**/*.spec.ts', 'src/main.ts'],
   reporter: ['text-summary', 'json-summary', 'html'],
 } satisfies CoverageOptions;
 

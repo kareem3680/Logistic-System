@@ -77,7 +77,7 @@ Installed versions (from `package-lock.json`): Node 26.14, TypeScript 6.0, `@nes
 - **Feature flags per module**: not used. The legacy app cannot run from this tree (its dependencies were removed
   by the scaffold commit), so there is no second stack to switch traffic between. A module is cut over when its
   routes pass the contract checks; see `cutover-log.md`.
-- **`src/legacy/`** holds the Express sources until the final cleanup commit removes them.
+- **`src/legacy/`** held the Express sources; the cleanup commit after `af216c6` removed them (`git show af216c6:src/legacy/<path>`).
 
 ## Behaviour changes (security fixes)
 

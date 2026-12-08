@@ -53,9 +53,8 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit -p tsconfig.json
 
-      # src/legacy is the Express app being retired; it is removed at the end of the migration.
       - name: Lint
-        run: npx oxlint --type-aware src/ test/ --ignore-pattern "src/legacy/**"
+        run: npm run lint
 
       - name: Build
         run: npm run build

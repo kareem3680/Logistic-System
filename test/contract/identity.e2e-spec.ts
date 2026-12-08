@@ -12,7 +12,7 @@ import {
 } from '../support/test-app.js';
 
 /**
- * The identity routes' contract, frozen from the Express controllers (src/legacy/modules/identity/controllers):
+ * The identity routes' contract, frozen from the Express controllers (src/legacy/modules/identity/controllers, removed after af216c6):
  * status codes, body keys and messages. Changes made on purpose are listed in docs/migration/equivalence.md.
  */
 const userShape = {

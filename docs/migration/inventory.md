@@ -1,7 +1,8 @@
 # Legacy inventory: Express → NestJS
 
 The Express application as it stood before the port (`src/legacy/`, moved there unchanged in commit
-`de69da7`), and where each piece lands in the NestJS application. Paths are relative to `/api/v1`.
+`de69da7` and deleted after `af216c6`: read it with `git show af216c6:src/legacy/<path>`), and where each piece
+lands in the NestJS application. Paths are relative to `/api/v1`.
 
 `protect` is the legacy JWT check, `allowedTo(...)` the role list, `setCompany` the middleware that put the
 caller's `companyId` on the request. In NestJS these become the global authentication guard (`JwtAuthProvider`),
