@@ -1,9 +1,115 @@
-# Logistics System - API Documentation
+# Logistics System - Back-End API
 
 ## Overview
 
-This API is designed for the **Logistics System Platform**.  
-It is built using a **modular monolith architecture** for managing drivers, trucks, loads, maintenance, and chat functionality.
+The API of the **Logistics System Platform**: drivers, trucks, loads, maintenance, customers, notifications and chat
+for logistics companies. It is a **modular monolith** on NestJS 12 (TypeScript, ESM), with MongoDB through Mongoose,
+Redis for caching and locks, and Socket.IO for real-time chat and notifications.
+
+Every company's data is isolated: the company is taken from the signed-in user, never from the request.
+
+## Requirements
+
+- Node.js 26 and npm
+- MongoDB 8 running as a **replica set** (the app uses transactions)
+- Redis 7 (optional in development; caching and the scheduled-job locks use it when `REDIS_URL` is set)
+
+## Getting started
+
+```bash
+npm ci
+cp .env.example .env      # then fill in the values; see the comments in the file
+npm run build
+npm run seed              # creates the super admin from SUPER_ADMIN_* (once)
+npm run start:dev         # watch mode, http://localhost:$PORT
+```
+
+| Script                                        | What it does                                                                |
+| --------------------------------------------- | --------------------------------------------------------------------------- |
+| `npm run start` / `start:dev` / `start:debug` | Compile and run (`.env` is loaded first)                                    |
+| `npm run start:prod`                          | Run the build (`node dist/main`, `.env` loaded when present)                |
+| `npm run seed`                                | Create the super admin                                                      |
+| `npm run lint`                                | oxlint, type-aware                                                          |
+| `npm test` / `npm run test:cov`               | Unit tests (Vitest) / with coverage thresholds                              |
+| `npm run test:e2e`                            | Contract and integration tests against a real MongoDB replica set and Redis |
+
+Variables already set in the environment win over `.env`. `.env.example` lists every setting; the app refuses to
+start when a required one is missing or invalid.
+
+## Tests
+
+Unit tests sit beside the code (`*.spec.ts`). The e2e suites in `test/contract` (HTTP and Socket.IO contracts) and
+`test/integration` (repositories and jobs) need a **disposable** MongoDB replica set and Redis; each test file uses
+its own database and drops it afterwards. Never point them at a shared database.
+
+```bash
+docker run -d --name test-mongo -p 27027:27017 mongo:8 --replSet rs0 --bind_ip_all
+docker exec test-mongo mongosh --quiet --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] })"
+docker run -d --name test-redis -p 6390:6379 redis:7-alpine
+
+TEST_MONGODB_URI='mongodb://localhost:27027/?directConnection=true' TEST_REDIS_URL='redis://localhost:6390' npm run test:e2e
+```
+
+## Docker
+
+`Dockerfile` builds a production image (multi-stage, production dependencies only, runs as the `node` user, health
+check on `/health`). `compose.yaml` runs it with a single-node MongoDB replica set and Redis:
+
+```bash
+docker compose up -d --build          # API on http://localhost:3000 (API_PORT to change)
+docker compose exec api node dist/seed
+```
+
+The API container reads `.env` (or the file named by `APP_ENV_FILE`), but always uses the compose MongoDB and Redis.
+The image sets `NODE_ENV=production`: mail then needs `BREVO_API_KEY` or `SMTP_URL`, and MongoDB TLS is on unless
+`MONGODB_TLS=false`.
+
+## Project layout
+
+| Path                   | Contents                                                                                                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/modules/<domain>` | Feature modules: identity, fleet, crm, workspace, dispatch, driver-portal, communication. Each feature has its controller, service, repository, DTOs (Zod schemas) and tests |
+| `src/shared`           | Infrastructure used by several features: database, cache, locks, email, push, storage, tenant, rate limiting                                                                 |
+| `src/common`           | Cross-cutting HTTP pieces: validation pipe, exception filter, request-id middleware, shared schemas                                                                          |
+| `src/config`           | Environment validation                                                                                                                                                       |
+| `src/health`           | `/health` (liveness) and `/ready` (MongoDB and Redis)                                                                                                                        |
+| `docs/migration`       | The Express to NestJS migration record: inventory, equivalence, audit status, backlog                                                                                        |
+
+## Scheduled jobs
+
+Each runs on one instance at a time (Redis lock), at server time:
+
+| Job                      | When        | What                                                                           |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------ |
+| `maintenance-reminders`  | 10:00 daily | Tells each company's admins about maintenance coming due or overdue            |
+| `time-off-reminders`     | 10:00 daily | Tells each company's staff about approved time off ending today or tomorrow    |
+| `notification-retention` | 03:00 daily | Deletes notifications older than `NOTIFICATION_RETENTION_DAYS` (90 by default) |
+
+## Real-time (Socket.IO)
+
+Connect to the API's origin with the JWT in `auth.token` (or an `Authorization: Bearer` header). Connections without a
+valid token are refused, and a connection whose user is deactivated or deleted is closed within a minute.
+
+| Client sends                                             | Server answers or broadcasts                                  |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| `joinConversation`, `leaveConversation`                  | `conversationJoined`, `conversationLeft`                      |
+| `sendMessage` (acknowledged with `success` and `tempId`) | `newMessage` to the conversation's members                    |
+| `markSeen`                                               | `seenAcknowledged` to the caller, `seenUpdate` to the others  |
+| `typing`, `stopTyping`                                   | `typing`, `stopTyping` to the conversation                    |
+| `ping`                                                   | acknowledged with `{ message: 'pong', ... }`                  |
+| -                                                        | `newNotification`, `userOnline`, `userOffline`, `socketError` |
+
+## Health and request IDs
+
+`GET /health` (liveness) and `GET /ready` (MongoDB and Redis reachable) are outside `/api/v1`, need no token and are
+not rate limited. Every response carries `X-Request-Id`: the caller's own well-formed `X-Request-Id` when sent,
+otherwise a generated one; log lines carry the same ID.
+
+## Postman
+
+`Logistic System.postman_collection.json` covers every route. Set `MainHost` (default `http://localhost:3000`) in an
+environment; `logIn` stores the token as `JWT`. IDs are path variables or collection variables (`truckId`,
+`driverId`, `userId`, `chatUserId`) to fill in from earlier responses.
 
 ---
 
@@ -27,7 +133,7 @@ All list endpoints support the following features:
 
 | Endpoint                             | Method | Description              |
 | ------------------------------------ | ------ | ------------------------ |
-| `/api/v1/auth/signUp`                | POST   | Register a new user      |
+| `/api/v1/auth/signUp`                | POST   | Disabled: always 403     |
 | `/api/v1/auth/logIn`                 | POST   | Login                    |
 | `/api/v1/userDashboard/getMyData`    | GET    | Get current user data    |
 | `/api/v1/userDashboard/updateMyData` | PATCH  | Update current user data |
@@ -112,13 +218,14 @@ All list endpoints support the following features:
 
 # Service Centers Module
 
-| Endpoint                       | Method | Description                 |
-| ------------------------------ | ------ | --------------------------- |
-| `/api/v1/service-centers`      | POST   | Create a new service center |
-| `/api/v1/service-centers`      | GET    | Get all service centers     |
-| `/api/v1/service-centers/{id}` | GET    | Get specific service center |
-| `/api/v1/service-centers/{id}` | PATCH  | Update service center       |
-| `/api/v1/service-centers/{id}` | DELETE | Delete service center       |
+| Endpoint                        | Method | Description                 |
+| ------------------------------- | ------ | --------------------------- |
+| `/api/v1/service-centers`       | POST   | Create a new service center |
+| `/api/v1/service-centers`       | GET    | Get all service centers     |
+| `/api/v1/service-centers/stats` | GET    | Service center statistics   |
+| `/api/v1/service-centers/{id}`  | GET    | Get specific service center |
+| `/api/v1/service-centers/{id}`  | PATCH  | Update service center       |
+| `/api/v1/service-centers/{id}`  | DELETE | Delete service center       |
 
 ---
 
@@ -277,9 +384,8 @@ pending -> assigned -> picked_up -> in_transit -> delivered -> completed -> canc
 # Authentication
 
 JWT is used for authentication. Most endpoints require a Bearer token in the Authorization header:
-Authorization: Bearer {{JWT}}
-
-text
+`Authorization: Bearer {{JWT}}`. Users are created by an admin (`POST /api/v1/adminDashboard`) or by the
+super admin; self sign-up is disabled.
 
 ---
 
@@ -289,3 +395,5 @@ text
 - Date fields should be sent in ISO 8601 format (e.g., `2025-10-09T08:00:00.000Z`).
 - File uploads use `multipart/form-data`.
 - The `{{MainHost}}` variable should be replaced with your API base URL.
+- Errors keep the Express app's shapes: validation errors are `{ "errors": [...] }`, other errors
+  `{ "status": "fail" | "error", "message": "..." }`.

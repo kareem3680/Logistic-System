@@ -204,3 +204,22 @@ repositories are covered by the e2e and integration suites, not by unit tests):
   `OBSERVE_APP_SECRET` itself (its documented pattern), read at import time.
 - Local check: build run with `MONGODB_URI`/`REDIS_URL` pointed at the disposable containers; the agent reported the
   first batch accepted. Dashboard confirmation pending.
+
+## Docker, README and Postman (2026-12-08)
+
+- `Dockerfile`: two stages on `node:26-alpine` (the CI Node version); `npm ci`, build, `npm prune --omit=dev`; the
+  runtime image holds `package.json`, production `node_modules` and `dist`, runs as `node`, `NODE_ENV=production`,
+  health check on `/health`. `compose.yaml`: the API with a single-node MongoDB 8 replica set (initiated by its health
+  check) and Redis 7; the API reads `.env` (or `APP_ENV_FILE`) but its MongoDB and Redis addresses always come from
+  compose, so a compose run never reaches the database configured in `.env`.
+- Verified: image built; the stack came up healthy in production mode with a throwaway env file; `/ready` reported
+  MongoDB and Redis up; a sign-in attempt answered 401; the process runs as uid 1000 (`node`); no dev dependency in
+  the image; `docker stop` gave SIGTERM, the 2 s drain and exit code 0. Image size 674 MB, mostly `googleapis` and
+  `firebase-admin`. The stack, its volumes and the image were removed afterwards.
+- README: setup, scripts, tests, Docker, layout, scheduled jobs, Socket.IO events, health and request IDs, Postman;
+  `signUp` documented as disabled; `GET /service-centers/stats` added. Every route table entry checked against the
+  routes the app maps at startup (92), none missing except `GET /` (welcome message).
+- Postman: every mapped route present except `GET /` (checked against the same list). Added Companies (6) and
+  Health (2); the 29 hard-coded ObjectIds in URLs became path variables, those in bodies collection variables
+  (`truckId`, `truckId2`, `truckId3`, `userId`, `driverId`); `MainHost` defaults to `http://localhost:3000`; trailing
+  slashes removed. Requests were not run from Postman.

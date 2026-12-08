@@ -207,15 +207,252 @@
 							}
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/updatePassword/",
+							"raw": "{{MainHost}}/api/v1/updatePassword",
 							"host": [
 								"{{MainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"updatePassword",
-								""
+								"updatePassword"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Companies",
+			"description": "Super admin only.",
+			"item": [
+				{
+					"name": "CreateCompany",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Northern Freight\",\n    \"email\": \"office@northern-freight.example\",\n    \"phone\": \"+1 555 0100\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{MainHost}}/api/v1/companies",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"companies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetCompanies",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/companies",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"companies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetCompany",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/companies/:companyId",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"companies",
+								":companyId"
+							],
+							"variable": [
+								{
+									"key": "companyId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "UpdateCompany",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"phone\": \"+1 555 0101\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{MainHost}}/api/v1/companies/:companyId",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"companies",
+								":companyId"
+							],
+							"variable": [
+								{
+									"key": "companyId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DeactivateCompany",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/companies/deactivate/:companyId",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"companies",
+								"deactivate",
+								":companyId"
+							],
+							"variable": [
+								{
+									"key": "companyId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ActivateCompany",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/api/v1/companies/activate/:companyId",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"companies",
+								"activate",
+								":companyId"
+							],
+							"variable": [
+								{
+									"key": "companyId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -507,7 +744,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{MainHost}}/api/v1/ui-settings/palette/6914ccaef64c95d87053bb0e",
+									"raw": "{{MainHost}}/api/v1/ui-settings/palette/:paletteId",
 									"host": [
 										"{{MainHost}}"
 									],
@@ -516,7 +753,13 @@
 										"v1",
 										"ui-settings",
 										"palette",
-										"6914ccaef64c95d87053bb0e"
+										":paletteId"
+									],
+									"variable": [
+										{
+											"key": "paletteId",
+											"value": ""
+										}
 									]
 								}
 							},
@@ -588,7 +831,7 @@
 									"raw": "{\n    \"active\": \"true\"\n}"
 								},
 								"url": {
-									"raw": "{{MainHost}}/api/v1/ui-settings/palette/691c7d1a2a8d3fa5cef275dc",
+									"raw": "{{MainHost}}/api/v1/ui-settings/palette/:paletteId",
 									"host": [
 										"{{MainHost}}"
 									],
@@ -597,7 +840,13 @@
 										"v1",
 										"ui-settings",
 										"palette",
-										"691c7d1a2a8d3fa5cef275dc"
+										":paletteId"
+									],
+									"variable": [
+										{
+											"key": "paletteId",
+											"value": ""
+										}
 									]
 								}
 							},
@@ -629,7 +878,7 @@
 									"raw": "{\n  \"mode\": \"dark\",\n  \"background\": {\n    \"default\": \"#0D1B2A\",\n    \"paper\": \"#1B263B\"\n  },\n  \"primary\": {\n    \"main\": \"#415A77\",\n    \"contrastText\": \"#E0E1DD\"\n  }\n}"
 								},
 								"url": {
-									"raw": "{{MainHost}}/api/v1/ui-settings/palette/691481f3f50c8cae29e2cbdd",
+									"raw": "{{MainHost}}/api/v1/ui-settings/palette/:paletteId",
 									"host": [
 										"{{MainHost}}"
 									],
@@ -638,7 +887,13 @@
 										"v1",
 										"ui-settings",
 										"palette",
-										"691481f3f50c8cae29e2cbdd"
+										":paletteId"
+									],
+									"variable": [
+										{
+											"key": "paletteId",
+											"value": ""
+										}
 									]
 								}
 							},
@@ -1001,7 +1256,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/adminDashboard/682cd24209b3cd29954d763e",
+							"raw": "{{MainHost}}/api/v1/adminDashboard/:userId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1009,7 +1264,13 @@
 								"api",
 								"v1",
 								"adminDashboard",
-								"682cd24209b3cd29954d763e"
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1040,7 +1301,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/adminDashboard/6787816668730d28fe99332f",
+							"raw": "{{MainHost}}/api/v1/adminDashboard/:userId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1048,7 +1309,13 @@
 								"api",
 								"v1",
 								"adminDashboard",
-								"6787816668730d28fe99332f"
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1070,7 +1337,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/adminDashboard/deactivate/68d54eb71a883f6b507a26e0",
+							"raw": "{{MainHost}}/api/v1/adminDashboard/deactivate/:userId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1079,7 +1346,13 @@
 								"v1",
 								"adminDashboard",
 								"deactivate",
-								"68d54eb71a883f6b507a26e0"
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1101,7 +1374,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/adminDashboard/activate/68d54eb71a883f6b507a26e0",
+							"raw": "{{MainHost}}/api/v1/adminDashboard/activate/:userId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1110,7 +1383,13 @@
 								"v1",
 								"adminDashboard",
 								"activate",
-								"68d54eb71a883f6b507a26e0"
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1144,7 +1423,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"type\": \"Oil Change\",\n    \"repeatBy\": \"mile\",\n    \"intervalMile\": 5000,\n    \"remindBeforeMile\": 500,\n    \"statusPerTruck\": [\n        {\n            \"truck\": \"691cd7a5ad9929e6f68403a0\",\n            \"lastDoneMile\": 300\n        },\n        {\n            \"truck\": \"691cd7c8ad9929e6f68403ae\",\n            \"lastDoneMile\": 200\n        },\n        {\n            \"truck\": \"691dc25a70481156e84ac1da\",\n            \"lastDoneMile\": 100\n        }\n    ]\n}\n// {\n//     \"type\": \"Oil Change\",\n//     \"repeatBy\": \"time\",\n//     \"intervalDays\": 500,\n//     \"remindBeforeDays\": 5,\n//     \"statusPerTruck\": [\n//         {\n//             \"truck\": \"691cd7a5ad9929e6f68403a0\",\n//             \"lastDoneAt\": \"2025-11-10\"\n//         },\n//         {\n//             \"truck\": \"691cd7c8ad9929e6f68403ae\",\n//             \"lastDoneAt\": \"2025-12-02\"\n//         },\n//         {\n//             \"truck\": \"691dc25a70481156e84ac1da\",\n//             \"lastDoneAt\": \"2025-07-08\"\n//         }\n//     ]\n// }"
+							"raw": "{\n    \"type\": \"Oil Change\",\n    \"repeatBy\": \"mile\",\n    \"intervalMile\": 5000,\n    \"remindBeforeMile\": 500,\n    \"statusPerTruck\": [\n        {\n            \"truck\": \"{{truckId}}\",\n            \"lastDoneMile\": 300\n        },\n        {\n            \"truck\": \"{{truckId2}}\",\n            \"lastDoneMile\": 200\n        },\n        {\n            \"truck\": \"{{truckId3}}\",\n            \"lastDoneMile\": 100\n        }\n    ]\n}\n// {\n//     \"type\": \"Oil Change\",\n//     \"repeatBy\": \"time\",\n//     \"intervalDays\": 500,\n//     \"remindBeforeDays\": 5,\n//     \"statusPerTruck\": [\n//         {\n//             \"truck\": \"{{truckId}}\",\n//             \"lastDoneAt\": \"2025-11-10\"\n//         },\n//         {\n//             \"truck\": \"{{truckId2}}\",\n//             \"lastDoneAt\": \"2025-12-02\"\n//         },\n//         {\n//             \"truck\": \"{{truckId3}}\",\n//             \"lastDoneAt\": \"2025-07-08\"\n//         }\n//     ]\n// }"
 						},
 						"url": {
 							"raw": "{{MainHost}}/api/v1/maintenances",
@@ -1212,10 +1491,10 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"type\": \"Oil Change\",\n    \"repeatBy\": \"mile\",\n    \"intervalMile\": 5000,\n    \"remindBeforeMile\": 500,\n    \"statusPerTruck\": [\n        {\n            \"truck\": \"691cd7a5ad9929e6f68403a0\",\n            \"lastDoneMile\": 300\n        },\n        {\n            \"truck\": \"691cd7c8ad9929e6f68403ae\",\n            \"lastDoneMile\": 200\n        },\n        {\n            \"truck\": \"691dc25a70481156e84ac1da\",\n            \"lastDoneMile\": 100\n        }\n    ]\n}\n// {\n//     \"type\": \"Oil Change\",\n//     \"repeatBy\": \"time\",\n//     \"intervalDays\": 500,\n//     \"remindBeforeDays\": 5,\n//     \"statusPerTruck\": [\n//         {\n//             \"truck\": \"691cd7a5ad9929e6f68403a0\",\n//             \"lastDoneAt\": \"2025-11-10\"\n//         },\n//         {\n//             \"truck\": \"691cd7c8ad9929e6f68403ae\",\n//             \"lastDoneAt\": \"2025-12-02\"\n//         },\n//         {\n//             \"truck\": \"691dc25a70481156e84ac1da\",\n//             \"lastDoneAt\": \"2025-07-08\"\n//         }\n//     ]\n// }"
+							"raw": "{\n    \"type\": \"Oil Change\",\n    \"repeatBy\": \"mile\",\n    \"intervalMile\": 5000,\n    \"remindBeforeMile\": 500,\n    \"statusPerTruck\": [\n        {\n            \"truck\": \"{{truckId}}\",\n            \"lastDoneMile\": 300\n        },\n        {\n            \"truck\": \"{{truckId2}}\",\n            \"lastDoneMile\": 200\n        },\n        {\n            \"truck\": \"{{truckId3}}\",\n            \"lastDoneMile\": 100\n        }\n    ]\n}\n// {\n//     \"type\": \"Oil Change\",\n//     \"repeatBy\": \"time\",\n//     \"intervalDays\": 500,\n//     \"remindBeforeDays\": 5,\n//     \"statusPerTruck\": [\n//         {\n//             \"truck\": \"{{truckId}}\",\n//             \"lastDoneAt\": \"2025-11-10\"\n//         },\n//         {\n//             \"truck\": \"{{truckId2}}\",\n//             \"lastDoneAt\": \"2025-12-02\"\n//         },\n//         {\n//             \"truck\": \"{{truckId3}}\",\n//             \"lastDoneAt\": \"2025-07-08\"\n//         }\n//     ]\n// }"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/maintenances/693092fac870de8eba64ea39",
+							"raw": "{{MainHost}}/api/v1/maintenances/:maintenanceId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1223,7 +1502,13 @@
 								"api",
 								"v1",
 								"maintenances",
-								"693092fac870de8eba64ea39"
+								":maintenanceId"
+							],
+							"variable": [
+								{
+									"key": "maintenanceId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1245,7 +1530,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/maintenances/69317ef56d1e88e50e94493e",
+							"raw": "{{MainHost}}/api/v1/maintenances/:maintenanceId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1253,7 +1538,13 @@
 								"api",
 								"v1",
 								"maintenances",
-								"69317ef56d1e88e50e94493e"
+								":maintenanceId"
+							],
+							"variable": [
+								{
+									"key": "maintenanceId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1275,7 +1566,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/maintenances/69317ef56d1e88e50e94493e",
+							"raw": "{{MainHost}}/api/v1/maintenances/:maintenanceId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1283,7 +1574,13 @@
 								"api",
 								"v1",
 								"maintenances",
-								"69317ef56d1e88e50e94493e"
+								":maintenanceId"
+							],
+							"variable": [
+								{
+									"key": "maintenanceId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1816,7 +2113,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/driver-dashboard/pay-check/",
+							"raw": "{{MainHost}}/api/v1/driver-dashboard/pay-check",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1824,8 +2121,7 @@
 								"api",
 								"v1",
 								"driver-dashboard",
-								"pay-check",
-								""
+								"pay-check"
 							]
 						}
 					},
@@ -1985,7 +2281,7 @@
 							"raw": "{\n  \"status\": \"cancelled\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/driver-dashboard/time-off/cancel/692876973d5c075358dc8f32",
+							"raw": "{{MainHost}}/api/v1/driver-dashboard/time-off/cancel/:timeOffId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -1995,7 +2291,13 @@
 								"driver-dashboard",
 								"time-off",
 								"cancel",
-								"692876973d5c075358dc8f32"
+								":timeOffId"
+							],
+							"variable": [
+								{
+									"key": "timeOffId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2062,7 +2364,7 @@
 							"raw": "{\n  \"status\": \"\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/job-applications/status/68e66346ff2620cc4895ed59",
+							"raw": "{{MainHost}}/api/v1/job-applications/status/:applicationId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2071,7 +2373,13 @@
 								"v1",
 								"job-applications",
 								"status",
-								"68e66346ff2620cc4895ed59"
+								":applicationId"
+							],
+							"variable": [
+								{
+									"key": "applicationId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2318,7 +2626,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/customers/68dbea48878ed201b4f5cfc9",
+							"raw": "{{MainHost}}/api/v1/customers/:customerId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2326,7 +2634,13 @@
 								"api",
 								"v1",
 								"customers",
-								"68dbea48878ed201b4f5cfc9"
+								":customerId"
+							],
+							"variable": [
+								{
+									"key": "customerId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2357,7 +2671,7 @@
 							"raw": "{\n    \"name\": \"\",\n    \"email\": \"\",\n    \"phone\": \"\",\n    \"address\": \"\",\n    \"type\": \"\",\n    \"feedback\": \"\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/customers/68dbf34112994d43d63c47bc",
+							"raw": "{{MainHost}}/api/v1/customers/:customerId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2365,7 +2679,13 @@
 								"api",
 								"v1",
 								"customers",
-								"68dbf34112994d43d63c47bc"
+								":customerId"
+							],
+							"variable": [
+								{
+									"key": "customerId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2387,7 +2707,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/customers/68dbea48878ed201b4f5cfc9",
+							"raw": "{{MainHost}}/api/v1/customers/:customerId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2395,7 +2715,13 @@
 								"api",
 								"v1",
 								"customers",
-								"68dbea48878ed201b4f5cfc9"
+								":customerId"
+							],
+							"variable": [
+								{
+									"key": "customerId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2466,7 +2792,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"title\": \"Test Notification\",\n    \"message\": \"Hello from Postman\",\n    \"module\": \"system\",\n    \"importance\": \"low\",\n    \"toUser\": [\"691cd20d892a726616f52f04\"]\n}"
+							"raw": "{\n    \"title\": \"Test Notification\",\n    \"message\": \"Hello from Postman\",\n    \"module\": \"system\",\n    \"importance\": \"low\",\n    \"toUser\": [\"{{userId}}\"]\n}"
 						},
 						"url": {
 							"raw": "{{MainHost}}/api/v1/notifications/send",
@@ -2605,7 +2931,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/notifications/mark/68a19daf512f4d7dfbb410e1",
+							"raw": "{{MainHost}}/api/v1/notifications/mark/:notificationId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2614,7 +2940,13 @@
 								"v1",
 								"notifications",
 								"mark",
-								"68a19daf512f4d7dfbb410e1"
+								":notificationId"
+							],
+							"variable": [
+								{
+									"key": "notificationId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2769,7 +3101,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/settings/68eea133b7c68428ba424c2e",
+							"raw": "{{MainHost}}/api/v1/settings/:settingId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2777,7 +3109,13 @@
 								"api",
 								"v1",
 								"settings",
-								"68eea133b7c68428ba424c2e"
+								":settingId"
+							],
+							"variable": [
+								{
+									"key": "settingId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2896,7 +3234,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"driver\",\n    \"email\": \"driver@example.com\",\n    \"phone\": \"+201234567890\",\n    \"licenseNumber\": \"LIC-000\",\n    \"pricePerMile\": 0.25,\n    \"user\": \"6903a2f59cef73e96e738738\"\n}",
+							"raw": "{\n    \"name\": \"driver\",\n    \"email\": \"driver@example.com\",\n    \"phone\": \"+201234567890\",\n    \"licenseNumber\": \"LIC-000\",\n    \"pricePerMile\": 0.25,\n    \"user\": \"{{userId}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2933,7 +3271,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/drivers/68dbea48878ed201b4f5cfc9",
+							"raw": "{{MainHost}}/api/v1/drivers/:driverId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2941,7 +3279,13 @@
 								"api",
 								"v1",
 								"drivers",
-								"68dbea48878ed201b4f5cfc9"
+								":driverId"
+							],
+							"variable": [
+								{
+									"key": "driverId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -2972,7 +3316,7 @@
 							"raw": "{\n    \"name\": \"Updated Name\",\n    \"status\": \"busy\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/drivers/68dbf34112994d43d63c47bc",
+							"raw": "{{MainHost}}/api/v1/drivers/:driverId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -2980,7 +3324,13 @@
 								"api",
 								"v1",
 								"drivers",
-								"68dbf34112994d43d63c47bc"
+								":driverId"
+							],
+							"variable": [
+								{
+									"key": "driverId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3002,7 +3352,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/drivers/68dbea48878ed201b4f5cfc9",
+							"raw": "{{MainHost}}/api/v1/drivers/:driverId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3010,7 +3360,13 @@
 								"api",
 								"v1",
 								"drivers",
-								"68dbea48878ed201b4f5cfc9"
+								":driverId"
+							],
+							"variable": [
+								{
+									"key": "driverId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3130,7 +3486,7 @@
 							"raw": "{\n  \"status\": \"rejected\",\n  \"adminNote\": \"NO NO NO NO NO NO NO\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/driver-dashboard/time-off/status/6928874138d1fbf66ba7c155",
+							"raw": "{{MainHost}}/api/v1/driver-dashboard/time-off/status/:timeOffId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3140,7 +3496,13 @@
 								"driver-dashboard",
 								"time-off",
 								"status",
-								"6928874138d1fbf66ba7c155"
+								":timeOffId"
+							],
+							"variable": [
+								{
+									"key": "timeOffId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3259,7 +3621,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"plateNumber\": \"ABC-1234\",\n    \"model\": \"Volvo FH16\",\n    \"capacity\": 25000,\n    \"year\": 2010,\n    \"assignedDriver\": \"6909f2273c8295ffd50301c7\",\n    \"type\": \"reefer\",\n    \"source\": \"company\",\n    \"fuelPerMile\": 0.20\n}"
+							"raw": "{\n    \"plateNumber\": \"ABC-1234\",\n    \"model\": \"Volvo FH16\",\n    \"capacity\": 25000,\n    \"year\": 2010,\n    \"assignedDriver\": \"{{driverId}}\",\n    \"type\": \"reefer\",\n    \"source\": \"company\",\n    \"fuelPerMile\": 0.20\n}"
 						},
 						"url": {
 							"raw": "{{MainHost}}/api/v1/trucks",
@@ -3291,7 +3653,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/trucks/68dc15a70b173ad8ccd772d9",
+							"raw": "{{MainHost}}/api/v1/trucks/:truckId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3299,7 +3661,13 @@
 								"api",
 								"v1",
 								"trucks",
-								"68dc15a70b173ad8ccd772d9"
+								":truckId"
+							],
+							"variable": [
+								{
+									"key": "truckId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3330,7 +3698,7 @@
 							"raw": "{\n  \"name\": \"Ahmed H. Ali\",\n  \"licenseNumber\": \"LIC-54321\",\n  \"phone\": \"+201002223344\",\n  \"email\": \"ahmed.h.ali@example.com\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/trucks/68dc15a70b173ad8ccd772d9",
+							"raw": "{{MainHost}}/api/v1/trucks/:truckId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3338,7 +3706,13 @@
 								"api",
 								"v1",
 								"trucks",
-								"68dc15a70b173ad8ccd772d9"
+								":truckId"
+							],
+							"variable": [
+								{
+									"key": "truckId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3360,7 +3734,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/trucks/68dc15a70b173ad8ccd772d9",
+							"raw": "{{MainHost}}/api/v1/trucks/:truckId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3368,7 +3742,13 @@
 								"api",
 								"v1",
 								"trucks",
-								"68dc15a70b173ad8ccd772d9"
+								":truckId"
+							],
+							"variable": [
+								{
+									"key": "truckId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3444,12 +3824,12 @@
 								},
 								{
 									"key": "driverId",
-									"value": "691cd60fad9929e6f68402c0",
+									"value": "{{driverId}}",
 									"type": "text"
 								},
 								{
 									"key": "truckId",
-									"value": "691cd7c8ad9929e6f68403ae",
+									"value": "{{truckId}}",
 									"type": "text"
 								},
 								{
@@ -3533,7 +3913,7 @@
 							"raw": "{\n  \"status\": \"delivered\",\n  \"deliveredAt\": \"2025-10-08T16:21:12.750+00:00\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/loads/status/68e66346ff2620cc4895ed59",
+							"raw": "{{MainHost}}/api/v1/loads/status/:loadId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3542,7 +3922,13 @@
 								"v1",
 								"loads",
 								"status",
-								"68e66346ff2620cc4895ed59"
+								":loadId"
+							],
+							"variable": [
+								{
+									"key": "loadId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3599,7 +3985,7 @@
 							]
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/loads/update/690ba468811a852cf09bbc31",
+							"raw": "{{MainHost}}/api/v1/loads/update/:loadId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3608,7 +3994,13 @@
 								"v1",
 								"loads",
 								"update",
-								"690ba468811a852cf09bbc31"
+								":loadId"
+							],
+							"variable": [
+								{
+									"key": "loadId",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -3731,7 +4123,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/comments/loadId",
+							"raw": "{{MainHost}}/api/v1/comments/:loadId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -3739,7 +4131,7 @@
 								"api",
 								"v1",
 								"comments",
-								"loadId"
+								":loadId"
 							],
 							"query": [
 								{
@@ -3781,6 +4173,12 @@
 									"key": "page",
 									"value": "1",
 									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "loadId",
+									"value": ""
 								}
 							]
 						}
@@ -3991,7 +4389,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/summary/truck/68ef89b4c501b4284911d2a0",
+							"raw": "{{MainHost}}/api/v1/summary/truck/:truckId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -4000,7 +4398,7 @@
 								"v1",
 								"summary",
 								"truck",
-								"68ef89b4c501b4284911d2a0"
+								":truckId"
 							],
 							"query": [
 								{
@@ -4012,6 +4410,12 @@
 									"key": "to",
 									"value": "2025-10-02",
 									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "truckId",
+									"value": ""
 								}
 							]
 						}
@@ -4034,7 +4438,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/summary/driver/68dd68b51a1f85200ceef0d2",
+							"raw": "{{MainHost}}/api/v1/summary/driver/:driverId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -4043,7 +4447,7 @@
 								"v1",
 								"summary",
 								"driver",
-								"68dd68b51a1f85200ceef0d2"
+								":driverId"
 							],
 							"query": [
 								{
@@ -4056,12 +4460,94 @@
 									"value": "2025-10-02",
 									"disabled": true
 								}
+							],
+							"variable": [
+								{
+									"key": "driverId",
+									"value": ""
+								}
 							]
 						}
 					},
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Health",
+			"description": "Outside /api/v1, not authenticated, not throttled.",
+			"item": [
+				{
+					"name": "Liveness",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/health",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Readiness",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{MainHost}}/ready",
+							"host": [
+								"{{MainHost}}"
+							],
+							"path": [
+								"ready"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "MainHost",
+			"value": "http://localhost:3000"
+		},
+		{
+			"key": "chatUserId",
+			"value": ""
+		},
+		{
+			"key": "truckId",
+			"value": ""
+		},
+		{
+			"key": "truckId2",
+			"value": ""
+		},
+		{
+			"key": "truckId3",
+			"value": ""
+		},
+		{
+			"key": "userId",
+			"value": ""
+		},
+		{
+			"key": "driverId",
+			"value": ""
 		}
 	]
 }
