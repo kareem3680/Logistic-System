@@ -112,7 +112,7 @@ export class LoadsRepository {
       ),
     ]);
     const [
-      total = 0,
+      total,
       pending = 0,
       inTransit = 0,
       delivered = 0,

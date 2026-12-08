@@ -1,0 +1,34 @@
+import type { CoverageOptions } from 'vitest/node';
+
+/** What both suites measure: the NestJS code, without the Express app being retired. */
+export const coverageBase = {
+  provider: 'v8',
+  include: ['src/**/*.ts'],
+  exclude: ['src/legacy/**', 'src/**/*.spec.ts', 'src/main.ts'],
+  reporter: ['text-summary', 'json-summary', 'html'],
+} satisfies CoverageOptions;
+
+/** Ported feature modules: each must keep this floor in the e2e + integration run. Add a module when it is ported. */
+export const PORTED_MODULES = [
+  'identity/auth',
+  'identity/companies',
+  'identity/password',
+  'identity/users',
+  'fleet/drivers',
+  'fleet/trucks',
+  'crm/customers',
+  'crm/job-applications',
+  'workspace/palettes',
+  'communication/notifications',
+  'dispatch/comments',
+  'dispatch/loads',
+  'dispatch/settings',
+  'dispatch/summary',
+];
+
+export const MODULE_FLOOR = {
+  statements: 80,
+  branches: 50,
+  functions: 85,
+  lines: 80,
+};

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      TEST_MONGODB_URI: mongodb://localhost:27017/?directConnection=true
+      TEST_REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+
+      # Transactions need a replica set, which a service container cannot be started as.
+      - name: Start a disposable MongoDB replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval "db.runCommand({ ping: 1 }).ok" && break
+            sleep 2
+          done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] })"
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval "rs.status().myState" | grep -q 1 && break
+            sleep 2
+          done
+
+      - run: npm ci
+
+      - name: Format
+        run: npx prettier --check "src/**/*.ts" "test/**/*.ts" "vitest*.ts"
+
+      - name: Typecheck
+        run: npx tsc --noEmit -p tsconfig.json
+
+      # src/legacy is the Express app being retired; it is removed at the end of the migration.
+      - name: Lint
+        run: npx oxlint --type-aware src/ test/ --ignore-pattern "src/legacy/**"
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests with coverage thresholds
+        run: npm run test:cov
+
+      - name: E2E and integration tests with coverage thresholds
+        run: npm run test:e2e -- --coverage
+
+      - name: Dependency audit (production, high and above)
+        run: npm audit --omit=dev --audit-level=high

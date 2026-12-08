@@ -1,4 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import {
+  coverageBase,
+  MODULE_FLOOR,
+  PORTED_MODULES,
+} from './vitest.coverage.js';
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -10,11 +15,23 @@ export default defineConfig({
     testTimeout: 30_000,
     hookTimeout: 60_000,
     coverage: {
-      provider: 'v8',
-      include: ['src/**/*.ts'],
-      exclude: ['src/legacy/**', 'src/**/*.spec.ts', 'src/main.ts'],
-      reporter: ['text-summary', 'json-summary', 'html'],
+      ...coverageBase,
       reportsDirectory: 'coverage/e2e',
+      thresholds: {
+        statements: 80,
+        branches: 57,
+        functions: 88,
+        lines: 83,
+        'src/modules/**': {
+          statements: 90,
+          branches: 70,
+          functions: 95,
+          lines: 92,
+        },
+        ...Object.fromEntries(
+          PORTED_MODULES.map((m) => [`src/modules/${m}/**`, MODULE_FLOOR]),
+        ),
+      },
     },
   },
 });

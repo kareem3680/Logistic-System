@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { coverageBase } from './vitest.coverage.js';
 
 export default defineConfig({
   // Resolves the path aliases declared in tsconfig.json, including the ones
@@ -9,11 +10,26 @@ export default defineConfig({
     root: './',
     include: ['**/*.spec.ts'],
     coverage: {
-      provider: 'v8',
-      include: ['src/**/*.ts'],
-      exclude: ['src/legacy/**', 'src/**/*.spec.ts', 'src/main.ts'],
-      reporter: ['text-summary', 'json-summary', 'html'],
+      ...coverageBase,
       reportsDirectory: 'coverage/unit',
+      thresholds: {
+        statements: 55,
+        branches: 45,
+        functions: 50,
+        lines: 55,
+        'src/modules/**/*.service.ts': {
+          statements: 90,
+          branches: 80,
+          functions: 90,
+          lines: 90,
+        },
+        'src/shared/{push,storage}/**': {
+          statements: 90,
+          branches: 80,
+          functions: 95,
+          lines: 90,
+        },
+      },
     },
   },
 });
