@@ -195,6 +195,21 @@ describe('Fleet, CRM and workspace contract (e2e)', () => {
       );
     });
 
+    it('refuses a file declared as a PDF whose content is not one', async () => {
+      const res = await t
+        .http()
+        .patch(`/api/v1/drivers/${driverId}`)
+        .set(admin)
+        .attach('documents', Buffer.from('<html>not a pdf</html>'), {
+          filename: 'a.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(400);
+      expect((res.body as { message: string }).message).toBe(
+        'Only PDF files are allowed. "a.pdf" is not a PDF.',
+      );
+    });
+
     it('PDF uploads answer 503 while file storage is not configured', () =>
       t
         .http()
