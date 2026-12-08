@@ -8,7 +8,7 @@ lands in the NestJS application. Paths are relative to `/api/v1`.
 caller's `companyId` on the request. In NestJS these become the global authentication guard (`JwtAuthProvider`),
 `@Can(RolesPolicy, '<ability>')` and `TenantService`/the caller's `companyId` passed to the service.
 
-Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet ported.
+Status: **ported** = NestJS route live and smoke-tested. Every route is ported.
 
 ## Routes
 

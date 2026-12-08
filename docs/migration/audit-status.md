@@ -1,8 +1,8 @@
 # Audit status
 
-The ten audit items of the migration brief: status, evidence, and what remains. As of 2026-12-08, for the modules
-ported so far (identity, fleet, CRM, workspace, notifications, dispatch). Driver portal, maintenance, chat and
-scheduling are not ported yet; each item is re-checked when they are.
+The ten audit items of the migration brief: status, evidence, and what remains. As of 2026-12-08, for every module
+(identity, fleet, CRM, workspace, communication, dispatch, driver portal) and the scheduled jobs. The full audit
+against the charter (Phase 0 to 25) is in `first-audit-report.md`.
 
 | # | Item | Status |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ scheduling are not ported yet; each item is re-checked when they are.
 | 7 | Graceful shutdown | Done for what exists; workers and queues not applicable yet |
 | 8 | Soft delete per entity | Decided 2026-12-08: no soft delete; drivers and trucks with loads cannot be deleted (409), deactivate them instead |
 | 9 | Route-removal consumer audit | No route removed; 1 route disabled, consumer unconfirmed |
-| 10 | Observability inventory | Instrumented; telemetry unverified (app not linked) |
+| 10 | Observability inventory | Instrumented; telemetry verification closed by decision (the owner handles Observe separately) |
 
 ## 1. OWASP per module
 
@@ -63,12 +63,13 @@ Open: A06 (vulnerable components) is item 5. The 13 moderate advisories are in `
 No idempotency keys today, and `@nestjs/idempotency` is not installed. Duplicate requests are refused by natural
 unique keys for loads (`loadId` per company), settings (`key` per company), users, drivers, trucks and customers.
 Duplicates are possible for `POST /notifications` and `/notifications/send` (a retried send pushes twice), load
-comments, job applications, and the time-off and maintenance creates (not ported yet).
+comments, job applications, and the time-off and maintenance creates.
 
 Plan: `@nestjs/idempotency` (`Idempotency-Key` header, Redis store) on `POST /notifications/send` and on the
 driver-portal time-off create, the two writes a mobile client retries. It is optional for clients, so the contract
 does not change. The scheduled reminders are made idempotent by `@OnOneInstance` plus a "reminded" marker, so a
-rerun sends nothing twice. Not started: it needs the package added (NestJS-first, docs.nestjs.com/reliability/idempotency).
+rerun sends nothing twice. Not started: it needs the package added (NestJS-first, docs.nestjs.com/reliability/idempotency);
+backlog 8.
 
 ## 4. 90-day notification retention
 
@@ -115,8 +116,8 @@ not throttled, outside `/api/v1`, and ignored by Observe tracing.
 
 `app.enableShutdownHooks()` in `main.ts`. On SIGTERM: Nest closes the HTTP server, Mongoose closes its connection,
 `RedisService` quits (or destroys) the client, and `PushService` deletes the Firebase app. Keep-alive 65 s and headers
-66 s timeouts for load balancers. Telemetry: Observe flushes its buffer in its own worker at shutdown; this is
-unverified while the app is not linked. There are no queue workers (no BullMQ). The Socket.IO gateway
+66 s timeouts for load balancers. Telemetry: Observe flushes its buffer in its own worker at shutdown (not
+verified: telemetry verification is deferred by the owner). There are no queue workers (no BullMQ). The Socket.IO gateway
 (`OnApplicationShutdown`) stops its re-check timer and typing timers and records its users offline; Nest closes the
 Socket.IO server with the HTTP server.
 
@@ -129,7 +130,7 @@ Socket.IO server with the HTTP server.
 | Customer, Palette | hard delete | low |
 | Load | no delete; `cancelled` status | none |
 | Comment | hard delete (subdocument) | low |
-| Notification | no delete route; retention purge planned | intended |
+| Notification | no delete route; nightly retention purge after 90 days | intended |
 | Time off | no delete route; `cancelled` status | none |
 | Maintenance | hard delete (legacy) | low: nothing references a maintenance |
 | Service center | hard delete (legacy); retire with `active: false` | a deleted center disappears from the maintenances that named it (they show none) |
@@ -169,5 +170,7 @@ imported, so every start script loads `.env` first (`nest start --env-file .env`
 `node --env-file-if-exists=.env dist/main`); before this, `npm start` imported AppModule before `@nestjs/config` read
 `.env` and sent nothing. A local run of the build against the disposable containers logged "Observe is connected: the
 collector accepted this app's first batch" and served traffic tagged `observe-check-*` (401, 400, 404 and 200 responses,
-log lines carrying the same trace IDs). Confirmation in the Observe dashboard is pending with the project owner; until
-then item 5 is not done.
+log lines carrying the same trace IDs).
+
+Closed by decision (owner, 2026-12-08): dashboard confirmation and any further Observe wiring are out of scope for the
+migration; the owner handles Observe separately. Telemetry reaching the dashboard is therefore not verified.

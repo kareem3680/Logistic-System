@@ -32,8 +32,8 @@ Installed versions (from `package-lock.json`): Node 26.14, TypeScript 6.0, `@nes
 | `utils/sendEmail.js` (Brevo via axios) | `@nestjs/mail` `Mailer` with `BrevoMailTransport`; SMTP and log transports also available | `shared/email` |
 | `utils/apiFeatures.js` | `buildListQuery` / `findPaginated` with an allowlist of filterable fields per list | `common/utils/api-features.util.ts` |
 | `utils/sanitizeData.js` | response mappers (`toUserResponse`, `toCompanyResponse`, ...) built on `compact()` | `*/dto/*-response.dto.ts` |
-| `node-cron` | `@nestjs/schedule` `@Cron` + `@OnOneInstance` (`@nestjs/locks`) | planned |
-| `socket.io` server in `io/` | `@nestjs/websockets` gateways on `@nestjs/platform-socket.io` | planned |
+| `node-cron` | `@nestjs/schedule` `@Cron` + `@OnOneInstance` (`@nestjs/locks`) | `*-reminders.service.ts`, `notification-retention.service.ts` |
+| `socket.io` server in `io/` | `@nestjs/websockets` gateways on `@nestjs/platform-socket.io` | `communication/realtime` |
 | Callbacks / promise chains | typed async/await | everywhere |
 
 ## Decisions and the documentation behind them
@@ -49,8 +49,8 @@ Installed versions (from `package-lock.json`): Node 26.14, TypeScript 6.0, `@nes
 | Health | docs.nestjs.com/reliability/terminus | `@nestjs/terminus`: `/health` liveness, `/ready` Mongo (+ Redis when configured) | New endpoints, outside `/api/v1`. |
 | Locks for scheduled jobs | docs.nestjs.com/reliability/locks | `@nestjs/locks` with a Redis `LockStore` | In-memory store when Redis is absent (single instance, as the legacy app ran). |
 | Email | docs.nestjs.com/application/mail | `@nestjs/mail` with a custom `MailTransport` for Brevo | The package has no Brevo transport; `MailTransport` is its documented extension point. Keeps the HTTP API the deployment relies on. |
-| Scheduling | docs.nestjs.com/application/task-scheduling | `@nestjs/schedule` | planned |
-| Real-time | docs.nestjs.com/websockets/gateways | `@nestjs/websockets` + Socket.IO adapter | planned |
+| Scheduling | docs.nestjs.com/application/task-scheduling | `@nestjs/schedule` | Three daily jobs, each on one instance (`@OnOneInstance`) and never overlapping (`@WithoutOverlapping`). |
+| Real-time | docs.nestjs.com/websockets/gateways | `@nestjs/websockets` + Socket.IO adapter | One gateway; global guards authenticate each message; single instance (backlog 5). |
 | Events | docs.nestjs.com/application/events | `@nestjs/event-emitter` | in-process only, as the legacy code |
 | Transactions | docs.nestjs.com/techniques/mongodb (connection injection) + Mongoose `Connection.transaction` | `TransactionService` in `shared/database` | Load creation and status changes claim/release the driver and truck in one transaction, as the legacy `withTransaction` did. Uploads run before the transaction (Mongoose may retry its callback). |
 | Push notifications | AGENTS.md first-party list (no push package) | `firebase-admin` ^13 behind `PushService` (`shared/push`) | No NestJS package for FCM; the legacy major is kept. Its transitive advisories (uuid, retry-request via google-gax) clear only with firebase-admin 14 (major): see the upgrade plan. |
