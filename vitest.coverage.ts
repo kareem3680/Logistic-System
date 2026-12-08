@@ -27,6 +27,7 @@ export const PORTED_MODULES = [
   'driver-portal/driver-loads',
   'driver-portal/pay-check',
   'driver-portal/fcm-tokens',
+  'driver-portal/time-off',
 ];
 
 export const MODULE_FLOOR = {

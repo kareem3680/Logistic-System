@@ -104,7 +104,7 @@ repositories are covered by the e2e and integration suites, not by unit tests):
 
 ## Driver portal: driver loads, pay check, FCM tokens (2026-12-08)
 
-- Routes: the 5 driver-load, pay-check and save-fcm-token rows in `inventory.md` (time off follows).
+- Routes: the 5 driver-load, pay-check and save-fcm-token rows in `inventory.md`.
 - Changes from the legacy behaviour: `equivalence.md` §Behaviour changes (document upload fixed, FCM token
   ownership, company-scoped pay check).
 - A driver reaches only loads assigned to their own driver profile: the repository filters every read and write
@@ -115,3 +115,16 @@ repositories are covered by the e2e and integration suites, not by unit tests):
 - Automated: `test/contract/driver-portal.e2e-spec.ts` (15: contract, cross-driver and cross-company access,
   pay week totals, token ownership), `test/integration/driver-portal.e2e-spec.ts` (3), and unit specs for the
   three services (14). Postman: `updateLoadAppointment` added to `driverDashboard`.
+
+## Driver portal: time off and its 10:00 reminder (2026-12-08)
+
+- Routes: the 5 time-off rows in `inventory.md`; the daily 10:00 reminder from `utils/cronJob.js` (the maintenance
+  reminder in the same legacy job follows with maintenance).
+- Changes from the legacy behaviour: `equivalence.md` §Behaviour changes (atomic status and cancel, populated
+  responses, reminder on one instance over UTC days).
+- Drivers reach only their own requests (driver profile looked up in the caller's company); admins only their
+  company's; another company's request is 404. The reminder reads across companies and notifies each request's own
+  company only.
+- Automated: `test/contract/time-off.e2e-spec.ts` (9, including the reminder through the real `@OnOneInstance`
+  wrapper), `test/integration/time-off.e2e-spec.ts` (4), unit specs for the service and the reminder (14).
+  Postman: the 5 existing requests match; no change.
