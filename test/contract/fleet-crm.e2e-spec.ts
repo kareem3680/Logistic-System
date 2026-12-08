@@ -146,7 +146,7 @@ describe('Fleet, CRM and workspace contract (e2e)', () => {
         .expect(400);
       expect(res.body).toEqual({
         status: 'fail',
-        message: "🛑 User role must be 'driver'",
+        message: "User role must be 'driver'",
       });
     });
 
@@ -342,7 +342,7 @@ describe('Fleet, CRM and workspace contract (e2e)', () => {
         .expect(400);
       expect(res.body).toEqual({
         status: 'fail',
-        message: '🛑 Mode is required to create a palette',
+        message: 'Mode is required to create a palette',
       });
     });
 

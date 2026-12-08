@@ -54,7 +54,7 @@ export class TrucksService {
 
   async findOne(id: string) {
     const truck = await this.trucks.findInCompany(id, this.tenant.companyId());
-    if (!truck) throw new NotFoundException('🛑 No document found');
+    if (!truck) throw new NotFoundException('No document found');
     return toTruckResponse(truck);
   }
 
@@ -79,7 +79,7 @@ export class TrucksService {
     const companyId = this.tenant.companyId();
     if ((await this.trucks.statusOf(id, companyId)) === null) {
       throw new NotFoundException(
-        `🛑 Cannot update. No truck found with ID: ${id}`,
+        `Cannot update. No truck found with ID: ${id}`,
       );
     }
     await this.checkReferences(body, companyId, id);
@@ -89,7 +89,7 @@ export class TrucksService {
       this.changesOf(body),
       actorId,
     );
-    if (!truck) throw new NotFoundException('🛑 No document found');
+    if (!truck) throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.trucks);
     this.logger.log(`Truck ${id} updated`);
     return toTruckResponse(truck);
@@ -98,7 +98,7 @@ export class TrucksService {
   async remove(id: string) {
     const companyId = this.tenant.companyId();
     if (!(await this.trucks.delete(id, companyId)))
-      throw new NotFoundException('🛑 No document found');
+      throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.trucks);
     this.logger.log(`Truck ${id} deleted`);
   }
@@ -115,17 +115,17 @@ export class TrucksService {
       );
       if (status === null)
         throw new NotFoundException(
-          `🛑 Driver not found for ID: ${body.assignedDriver}`,
+          `Driver not found for ID: ${body.assignedDriver}`,
         );
       if (status !== 'available')
-        throw new BadRequestException('🛑 Driver must be available');
+        throw new BadRequestException('Driver must be available');
     }
     if (
       body.plateNumber &&
       (await this.trucks.plateTaken(body.plateNumber, companyId, exceptId))
     ) {
       throw new BadRequestException(
-        `🛑 Plate number '${body.plateNumber}' is already in use`,
+        `Plate number '${body.plateNumber}' is already in use`,
       );
     }
   }

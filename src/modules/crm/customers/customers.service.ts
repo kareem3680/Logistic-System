@@ -51,7 +51,7 @@ export class CustomersService {
       id,
       this.tenant.companyId(),
     );
-    if (!customer) throw new NotFoundException('🛑 No document found');
+    if (!customer) throw new NotFoundException('No document found');
     return toCustomerResponse(customer);
   }
 
@@ -62,7 +62,7 @@ export class CustomersService {
       body.email &&
       (await this.customers.emailTaken(body.email, companyId))
     ) {
-      throw new BadRequestException('🛑 Email already exists');
+      throw new BadRequestException('Email already exists');
     }
     const customer = await this.customers.create(body, companyId, actorId);
     await this.cache.invalidate(companyId, CACHE.customers);
@@ -77,14 +77,14 @@ export class CustomersService {
     const companyId = this.tenant.companyId();
     if (!(await this.customers.exists(id, companyId))) {
       throw new NotFoundException(
-        `🛑 Cannot update. No customer found with ID: ${id}`,
+        `Cannot update. No customer found with ID: ${id}`,
       );
     }
     if (
       body.email &&
       (await this.customers.emailTaken(body.email, companyId, id))
     ) {
-      throw new BadRequestException('🛑 Email already exists');
+      throw new BadRequestException('Email already exists');
     }
     const changes = Object.fromEntries(
       Object.entries(body).filter(([, value]) => value !== undefined),
@@ -95,7 +95,7 @@ export class CustomersService {
       changes,
       actorId,
     );
-    if (!customer) throw new NotFoundException('🛑 No document found');
+    if (!customer) throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.customers);
     this.logger.log(`Customer ${id} updated`);
     return toCustomerResponse(customer);
@@ -104,7 +104,7 @@ export class CustomersService {
   async remove(id: string) {
     const companyId = this.tenant.companyId();
     if (!(await this.customers.delete(id, companyId)))
-      throw new NotFoundException('🛑 No document found');
+      throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.customers);
     this.logger.log(`Customer ${id} deleted`);
   }

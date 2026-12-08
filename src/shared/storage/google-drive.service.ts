@@ -83,9 +83,7 @@ export class GoogleDriveService {
 
   private client(): drive_v3.Drive {
     if (!this.drive)
-      throw new ServiceUnavailableException(
-        '🚫 File storage is not configured',
-      );
+      throw new ServiceUnavailableException('File storage is not configured');
     return this.drive;
   }
 
@@ -129,7 +127,7 @@ export class GoogleDriveService {
         `Drive upload failed for "${name}": ${(error as Error).message}`,
       );
       throw new InternalServerErrorException(
-        `🚫 Failed to upload "${name}" to Google Drive`,
+        `Failed to upload "${name}" to Google Drive`,
       );
     }
   }

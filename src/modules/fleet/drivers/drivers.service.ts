@@ -64,7 +64,7 @@ export class DriversService {
     const companyId = this.tenant.companyId();
     return this.cache.wrap(CACHE.drivers, companyId, `id:${id}`, async () => {
       const driver = await this.drivers.findInCompany(id, companyId);
-      if (!driver) throw new NotFoundException('🛑 No document found');
+      if (!driver) throw new NotFoundException('No document found');
       return toDriverResponse(driver);
     });
   }
@@ -94,7 +94,7 @@ export class DriversService {
     const { id: actorId } = this.tenant.user();
     const companyId = this.tenant.companyId();
     if (!(await this.drivers.exists(id, companyId)))
-      throw new NotFoundException('🛑 Driver not found');
+      throw new NotFoundException('Driver not found');
     await this.checkReferences(body, companyId, id);
 
     const uploaded: StoredDocument[] = files.length
@@ -108,7 +108,7 @@ export class DriversService {
         actorId,
         uploaded,
       );
-      if (!driver) throw new NotFoundException('🛑 No document found');
+      if (!driver) throw new NotFoundException('No document found');
       await this.cache.invalidate(companyId, CACHE.drivers);
       this.logger.log(`Driver ${id} updated`);
       return toDriverResponse(driver);
@@ -121,7 +121,7 @@ export class DriversService {
   async remove(id: string) {
     const companyId = this.tenant.companyId();
     if (!(await this.drivers.delete(id, companyId)))
-      throw new NotFoundException('🛑 No document found');
+      throw new NotFoundException('No document found');
     await this.cache.invalidate(companyId, CACHE.drivers);
     this.logger.log(`Driver ${id} deleted`);
   }
@@ -136,7 +136,7 @@ export class DriversService {
       body.email &&
       (await this.drivers.taken('email', body.email, companyId, exceptId))
     ) {
-      throw new BadRequestException('🛑 Email already exists');
+      throw new BadRequestException('Email already exists');
     }
     if (
       body.licenseNumber &&
@@ -147,23 +147,23 @@ export class DriversService {
         exceptId,
       ))
     ) {
-      throw new BadRequestException('🛑 License number already exists');
+      throw new BadRequestException('License number already exists');
     }
     if (body.user) {
       const user = await this.users.findInCompany(body.user, companyId);
-      if (!user) throw new NotFoundException('🛑 User not found');
+      if (!user) throw new NotFoundException('User not found');
       if (user.role !== 'driver')
-        throw new BadRequestException("🛑 User role must be 'driver'");
+        throw new BadRequestException("User role must be 'driver'");
       if (await this.drivers.taken('user', body.user, companyId, exceptId)) {
-        throw new BadRequestException('🛑 User already has a driver profile');
+        throw new BadRequestException('User already has a driver profile');
       }
     }
     if (body.assignedTruck) {
       const status = await this.trucks.statusOf(body.assignedTruck, companyId);
       if (status === null)
-        throw new NotFoundException('🛑 Assigned truck not found');
+        throw new NotFoundException('Assigned truck not found');
       if (status !== 'available')
-        throw new BadRequestException('🛑 Assigned truck must be available');
+        throw new BadRequestException('Assigned truck must be available');
     }
   }
 

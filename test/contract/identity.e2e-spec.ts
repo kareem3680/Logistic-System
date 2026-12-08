@@ -71,7 +71,7 @@ describe('Identity contract (e2e)', () => {
         .expect(401);
       expect(wrong.body).toEqual({
         status: 'fail',
-        message: '🛑 Invalid email or password',
+        message: 'Invalid email or password',
       });
       expect(unknown.body).toEqual(wrong.body);
     });
@@ -188,7 +188,7 @@ describe('Identity contract (e2e)', () => {
           password: 'Emp12345',
           passwordConfirmation: 'Emp12345',
         })
-        .expect(409, { status: 'fail', message: '🛑 Email already in use' }));
+        .expect(409, { status: 'fail', message: 'Email already in use' }));
 
     it('GET lists with stats and pagination', async () => {
       const res = await t
@@ -276,7 +276,7 @@ describe('Identity contract (e2e)', () => {
         .send({})
         .expect(403, {
           status: 'fail',
-          message: '🚫 You are not authorized to access this route',
+          message: 'You are not authorized to access this route',
         });
     });
   });
@@ -447,7 +447,7 @@ describe('Identity contract (e2e)', () => {
         .set(bearer(old))
         .expect(401, {
           status: 'fail',
-          message: '🛑 Password changed recently. Please login again.',
+          message: 'Password changed recently. Please login again.',
         });
     });
   });

@@ -35,7 +35,7 @@ const Base = FileFieldsInterceptor(
       } else {
         accept(
           new BadRequestException(
-            `🛑 Only PDF files are allowed. Invalid type: ${file.mimetype}`,
+            `Only PDF files are allowed. Invalid type: ${file.mimetype}`,
           ),
           false,
         );
@@ -61,20 +61,16 @@ export class PdfUploadInterceptor extends Base {
 
 function toUploadError(error: unknown): HttpException {
   if (error instanceof PayloadTooLargeException) {
-    return new BadRequestException(
-      '🛑 File too large. Max size is 5MB per file.',
-    );
+    return new BadRequestException('File too large. Max size is 5MB per file.');
   }
   if (error instanceof HttpException) {
     const message = error.message;
     if (/unexpected file field|too many files/i.test(message)) {
       return new BadRequestException(
-        '🛑 Too many files uploaded. Only 2 files are allowed at once.',
+        'Too many files uploaded. Only 2 files are allowed at once.',
       );
     }
     return error.getStatus() === 400 ? error : new BadRequestException(message);
   }
-  return new BadRequestException(
-    `🛑 Upload failed: ${(error as Error).message}`,
-  );
+  return new BadRequestException(`Upload failed: ${(error as Error).message}`);
 }

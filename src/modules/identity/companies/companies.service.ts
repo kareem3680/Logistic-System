@@ -18,7 +18,7 @@ import {
 } from './dto/company.dto.js';
 import { CompaniesRepository } from './repository/companies.repository.js';
 
-const NOT_FOUND = '🛑 No document found';
+const NOT_FOUND = 'No document found';
 
 @Injectable()
 export class CompaniesService {

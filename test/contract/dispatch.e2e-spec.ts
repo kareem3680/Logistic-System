@@ -169,7 +169,7 @@ describe('Dispatch contract and isolation (e2e)', () => {
         .expect(400);
       expect(res.body).toEqual({
         status: 'fail',
-        message: '🛑 Driver not available in your company.',
+        message: 'Driver not available in your company.',
       });
       const truck = await http()
         .get(`/api/v1/trucks/${secondTruckId}`)
@@ -219,7 +219,7 @@ describe('Dispatch contract and isolation (e2e)', () => {
         .expect(400);
       expect(refused.body).toEqual({
         status: 'fail',
-        message: "🛑 You cannot modify 'status' field.",
+        message: "You cannot modify 'status' field.",
       });
       const res = await http()
         .patch(`/api/v1/loads/update/${loadId}`)
@@ -350,7 +350,7 @@ describe('Dispatch contract and isolation (e2e)', () => {
         .get(`/api/v1/comments/${loadId}`)
         .set(other)
         .expect(403);
-      expect(res.body.message).toBe('🛑 You are not assigned to this load');
+      expect(res.body.message).toBe('You are not assigned to this load');
       await http()
         .post(`/api/v1/comments/${loadId}`)
         .set(other)
@@ -424,7 +424,7 @@ describe('Dispatch contract and isolation (e2e)', () => {
         .send({ status: 'pending' })
         .expect(400);
       expect(final.body.message).toBe(
-        '🚫 Cannot update status. Load is already delivered or cancelled.',
+        'Cannot update status. Load is already delivered or cancelled.',
       );
     });
 

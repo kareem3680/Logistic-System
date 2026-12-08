@@ -9,7 +9,7 @@ import { UsersRepository } from '../users/repository/users.repository.js';
 import { BcryptPasswordHasher } from './password-hasher.js';
 import { TokenService } from './token.service.js';
 
-const INVALID_CREDENTIALS = '🛑 Invalid email or password';
+const INVALID_CREDENTIALS = 'Invalid email or password';
 
 @Injectable()
 export class AuthService {
@@ -31,7 +31,7 @@ export class AuthService {
     // Checked after the password, so the answer doesn't reveal which accounts exist or are deactivated.
     if (user.active === false)
       throw new ForbiddenException(
-        '🛑 Your account has been deactivated. Please contact support.',
+        'Your account has been deactivated. Please contact support.',
       );
 
     if (user.password && this.hasher.needsRehash(user.password)) {
@@ -51,7 +51,7 @@ export class AuthService {
    */
   signUp(): never {
     throw new ForbiddenException(
-      '🛑 Self sign-up is disabled. Accounts are created by your company administrator.',
+      'Self sign-up is disabled. Accounts are created by your company administrator.',
     );
   }
 }

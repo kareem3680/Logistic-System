@@ -75,7 +75,7 @@ export class NotificationsService {
     const notification = await this.notifications.markRead(id, reader);
     if (!notification)
       throw new NotFoundException(
-        "🛑 Notification not found or you don't have permission",
+        "Notification not found or you don't have permission",
       );
     return toNotificationResponse(notification, reader.id);
   }
@@ -101,7 +101,7 @@ export class NotificationsService {
         unique.length
     ) {
       throw new NotFoundException(
-        '🛑 One or more users not found or not in your company',
+        'One or more users not found or not in your company',
       );
     }
   }

@@ -53,7 +53,7 @@ export class SummaryService {
     const companyId = this.tenant.companyId();
     const driver = await this.drivers.findInCompany(id, companyId);
     if (!driver)
-      throw new NotFoundException('🛑 Driver not found in your company');
+      throw new NotFoundException('Driver not found in your company');
 
     const period = periodOf(query);
     const loads = await this.loads.delivered(
@@ -120,8 +120,7 @@ export class SummaryService {
   async truck(id: string, query: PeriodQuery) {
     const companyId = this.tenant.companyId();
     const truck = await this.trucks.findForSummary(id, companyId);
-    if (!truck)
-      throw new NotFoundException('🛑 Truck not found in your company');
+    if (!truck) throw new NotFoundException('Truck not found in your company');
 
     const period = periodOf(query);
     const rates = await this.rates(companyId, truck.fuelPerMile);
@@ -202,7 +201,7 @@ export class SummaryService {
       ),
     ]);
     if (!trucks.length)
-      throw new NotFoundException('🛑 No trucks found in your company');
+      throw new NotFoundException('No trucks found in your company');
 
     const byTruck = (loads: Load[]) => {
       const map = new Map<string, CostedLoad[]>();

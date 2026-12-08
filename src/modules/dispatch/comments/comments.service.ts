@@ -41,7 +41,7 @@ export class CommentsService {
     const companyId = this.tenant.companyId();
     await this.loadFor(this.tenant.user(), loadId, companyId);
     const load = await this.loads.findComments(loadId, companyId);
-    if (!load) throw new NotFoundException('🛑 Load not found in your company');
+    if (!load) throw new NotFoundException('Load not found in your company');
     return toCommentsResponse(loadId, load.comments);
   }
 
@@ -59,7 +59,7 @@ export class CommentsService {
         addedBy: user.id,
       }))
     ) {
-      throw new NotFoundException('🛑 Load not found in your company');
+      throw new NotFoundException('Load not found in your company');
     }
     await this.cache.invalidate(companyId, CACHE.loads);
     this.logger.log(`Comment added on load ${load.loadId} by a ${user.role}`);
@@ -84,7 +84,7 @@ export class CommentsService {
         user.id,
       ))
     ) {
-      throw new NotFoundException('🛑 Comment not found');
+      throw new NotFoundException('Comment not found');
     }
     await this.cache.invalidate(companyId, CACHE.loads);
     this.logger.log(`Comment ${commentId} updated on load ${load.loadId}`);
@@ -98,7 +98,7 @@ export class CommentsService {
     this.commentFor(user, load, commentId);
 
     if (!(await this.loads.deleteComment(load._id, companyId, commentId))) {
-      throw new NotFoundException('🛑 Comment not found');
+      throw new NotFoundException('Comment not found');
     }
     await this.cache.invalidate(companyId, CACHE.loads);
     this.logger.log(`Comment ${commentId} deleted on load ${load.loadId}`);
@@ -112,15 +112,15 @@ export class CommentsService {
     companyId: string,
   ): Promise<CommentContext> {
     const load = await this.loads.commentContext(loadId, companyId);
-    if (!load) throw new NotFoundException('🛑 Load not found in your company');
+    if (!load) throw new NotFoundException('Load not found in your company');
     if (user.role === 'driver') {
       const driverId = await this.drivers.idOfUser(user.id, companyId);
       if (!driverId)
         throw new NotFoundException(
-          '🛑 This user is not linked to any driver account in your company',
+          'This user is not linked to any driver account in your company',
         );
       if (!load.driverId || !load.driverId.equals(driverId)) {
-        throw new ForbiddenException('🛑 You are not assigned to this load');
+        throw new ForbiddenException('You are not assigned to this load');
       }
     }
     return load;
@@ -129,9 +129,9 @@ export class CommentsService {
   /** The comment exists; a driver may only change their own. */
   private commentFor(user: AuthUser, load: CommentContext, commentId: string) {
     const comment = load.comments.find((c) => String(c._id) === commentId);
-    if (!comment) throw new NotFoundException('🛑 Comment not found');
+    if (!comment) throw new NotFoundException('Comment not found');
     if (user.role === 'driver' && String(comment.addedBy) !== user.id) {
-      throw new ForbiddenException('🛑 You can only change your own comments');
+      throw new ForbiddenException('You can only change your own comments');
     }
   }
 
@@ -151,7 +151,7 @@ export class CommentsService {
 
   private async respond(id: Types.ObjectId, companyId: string) {
     const load = await this.loads.findInCompany(id, companyId);
-    if (!load) throw new NotFoundException('🛑 Load not found in your company');
+    if (!load) throw new NotFoundException('Load not found in your company');
     return toLoadResponse(load);
   }
 

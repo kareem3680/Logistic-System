@@ -60,7 +60,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       if (status === HttpStatus.NOT_FOUND && ROUTE_NOT_FOUND.test(message)) {
         return {
           status,
-          message: `🛑 Can not find this route: ${request.originalUrl}`,
+          message: `Can not find this route: ${request.originalUrl}`,
         };
       }
       if (status === HttpStatus.FORBIDDEN && message === 'Forbidden')
@@ -80,7 +80,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         )[0] ?? 'value';
       return {
         status: HttpStatus.CONFLICT,
-        message: `🛑 ${field} already exists`,
+        message: `${field} already exists`,
       };
     }
     if (exception instanceof MongooseError.CastError) {

@@ -39,7 +39,7 @@ export class PasswordService {
     newPassword: string,
   ) {
     const invalid = new BadRequestException(
-      '🛑 Current or new password is invalid. Please check and try again.',
+      'Current or new password is invalid. Please check and try again.',
     );
     const current = await this.users.findPasswordHash(userId);
     if (
@@ -92,16 +92,14 @@ export class PasswordService {
     } catch (error) {
       await this.users.clearResetCode(user._id);
       this.logger.error(
-        `Reset email failed for user ${String(user._id)}: ${(error as Error).message}`,
+        `Reset email failed for user ${String(user._id)}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
 
   /** Checks a code for one account; five wrong guesses spend the code. */
   async verifyResetCode(email: string, code: string): Promise<void> {
-    const invalid = new UnauthorizedException(
-      '🛑 Invalid or expired reset code',
-    );
+    const invalid = new UnauthorizedException('Invalid or expired reset code');
     const user = await this.users.findWithResetState(email);
     if (
       !user?.passwordResetCode ||
@@ -123,9 +121,7 @@ export class PasswordService {
   }
 
   async resetPassword(email: string, newPassword: string): Promise<string> {
-    const notVerified = new BadRequestException(
-      '🛑 Reset code is not verified',
-    );
+    const notVerified = new BadRequestException('Reset code is not verified');
     const pending = await this.users.findWithResetState(email);
     if (
       !pending?.passwordResetCodeVerified ||

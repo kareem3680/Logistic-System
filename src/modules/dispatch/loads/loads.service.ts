@@ -77,7 +77,7 @@ export class LoadsService {
       ({ load, driverUser } = await this.transactions.run(async (session) => {
         if (await this.loads.loadIdTaken(body.loadId, companyId, session)) {
           throw new BadRequestException(
-            '🛑 This Load ID already exists in your company.',
+            'This Load ID already exists in your company.',
           );
         }
         const driver = await this.drivers.claim(
@@ -89,7 +89,7 @@ export class LoadsService {
         );
         if (!driver)
           throw new BadRequestException(
-            '🛑 Driver not available in your company.',
+            'Driver not available in your company.',
           );
         const truck = await this.trucks.claim(
           truckId,
@@ -99,9 +99,7 @@ export class LoadsService {
           session,
         );
         if (!truck)
-          throw new BadRequestException(
-            '🛑 Truck not available in your company.',
-          );
+          throw new BadRequestException('Truck not available in your company.');
         const created = await this.loads.create(
           {
             ...fields,
@@ -144,9 +142,7 @@ export class LoadsService {
       (field) => body[field] !== undefined,
     );
     if (restricted)
-      throw new BadRequestException(
-        `🛑 You cannot modify '${restricted}' field.`,
-      );
+      throw new BadRequestException(`You cannot modify '${restricted}' field.`);
     const { id: actorId } = this.tenant.user();
     const companyId = this.tenant.companyId();
 
@@ -166,7 +162,7 @@ export class LoadsService {
     }
     if (!load) {
       await this.drive.removeQuietly(uploaded.map((doc) => doc.fileId));
-      throw new NotFoundException('🛑 Load not found in your company');
+      throw new NotFoundException('Load not found in your company');
     }
 
     await this.afterChange(companyId, false);
@@ -192,10 +188,10 @@ export class LoadsService {
     const load = await this.transactions.run(async (session) => {
       const current = await this.loads.findAssignment(id, companyId, session);
       if (!current)
-        throw new NotFoundException('🛑 Load not found in your company');
+        throw new NotFoundException('Load not found in your company');
       if (current.status === 'delivered' || current.status === 'cancelled') {
         throw new BadRequestException(
-          '🚫 Cannot update status. Load is already delivered or cancelled.',
+          'Cannot update status. Load is already delivered or cancelled.',
         );
       }
       const closing = status === 'delivered' || status === 'cancelled';
@@ -247,7 +243,7 @@ export class LoadsService {
 
   private async respond(id: Types.ObjectId, companyId: string) {
     const load = await this.loads.findInCompany(id, companyId);
-    if (!load) throw new NotFoundException('🛑 Load not found in your company');
+    if (!load) throw new NotFoundException('Load not found in your company');
     return toLoadResponse(load);
   }
 

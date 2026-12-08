@@ -24,7 +24,7 @@ export class SettingsService {
     const companyId = this.tenant.companyId();
     return this.cache.wrap(CACHE.settings, companyId, 'all', async () => {
       const settings = await this.settings.findAll(companyId);
-      if (!settings.length) throw new NotFoundException('🛑 No settings found');
+      if (!settings.length) throw new NotFoundException('No settings found');
       return settings.map(toSettingResponse);
     });
   }
@@ -33,7 +33,7 @@ export class SettingsService {
     const companyId = this.tenant.companyId();
     if (await this.settings.keyTaken(key, companyId)) {
       throw new BadRequestException(
-        '🛑 Setting key already exists for your company',
+        'Setting key already exists for your company',
       );
     }
     const setting = await this.settings.create(key, value, companyId);
@@ -47,7 +47,7 @@ export class SettingsService {
     const setting = await this.settings.setValue(id, value, companyId);
     if (!setting)
       throw new NotFoundException(
-        `🛑 No setting found for ID: ${id} in your company`,
+        `No setting found for ID: ${id} in your company`,
       );
     await this.cache.invalidate(companyId, CACHE.settings);
     this.logger.log(`Setting ${id} updated in company ${companyId}`);

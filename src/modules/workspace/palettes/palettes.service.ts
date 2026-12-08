@@ -51,7 +51,7 @@ export class PalettesService {
     return this.cache.wrap(CACHE.palettes, companyId, `id:${id}`, async () => {
       const palette = await this.palettes.findInCompany(id, companyId);
       if (!palette)
-        throw new NotFoundException('🛑 Palette not found in your company');
+        throw new NotFoundException('Palette not found in your company');
       return toPaletteResponse(palette);
     });
   }
@@ -60,7 +60,7 @@ export class PalettesService {
     const { id: actorId } = this.tenant.user();
     const companyId = this.tenant.companyId();
     if (!body.mode)
-      throw new BadRequestException('🛑 Mode is required to create a palette');
+      throw new BadRequestException('Mode is required to create a palette');
     if (body.active === true)
       await this.palettes.deactivateOthers(companyId, actorId);
     const palette = await this.palettes.create(
@@ -80,7 +80,7 @@ export class PalettesService {
     const companyId = this.tenant.companyId();
     if (!(await this.palettes.exists(id, companyId))) {
       throw new NotFoundException(
-        `🛑 Cannot update. No palette found with ID: ${id} in your company`,
+        `Cannot update. No palette found with ID: ${id} in your company`,
       );
     }
     if (body.active === true)
@@ -92,7 +92,7 @@ export class PalettesService {
       actorId,
     );
     if (!palette)
-      throw new NotFoundException('🛑 Palette not found in your company');
+      throw new NotFoundException('Palette not found in your company');
     await this.cache.invalidate(companyId, CACHE.palettes);
     this.logger.log(`Palette ${id} updated`);
     return toPaletteResponse(palette);
@@ -101,7 +101,7 @@ export class PalettesService {
   async remove(id: string) {
     const companyId = this.tenant.companyId();
     if (!(await this.palettes.delete(id, companyId)))
-      throw new NotFoundException('🛑 Palette not found in your company');
+      throw new NotFoundException('Palette not found in your company');
     await this.cache.invalidate(companyId, CACHE.palettes);
     this.logger.log(`Palette ${id} deleted`);
   }

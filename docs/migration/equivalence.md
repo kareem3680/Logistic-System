@@ -85,6 +85,7 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 
 | Change | Before | After | Reason |
 | --- | --- | --- | --- |
+| Response and error messages | many began with an emoji (a stop sign, a no-entry sign or a rocket before the text) | the same text without the emoji (`Driver not found`) | requested by the project owner (2026-12-08); clients matching messages by exact text must drop the emoji |
 | `POST /auth/signUp` | created a user from the raw body (any role, any company) | 403 | privilege escalation |
 | `POST /forgetPassword/verifyResetCode` | `{ resetCode }` | `{ email, resetCode }` | the code was matched against every account |
 | Reset codes | `Math.random`, unsalted SHA-256, unlimited guesses (cooldown and hourly cap already present) | `crypto.randomInt`, keyed HMAC, 5 wrong guesses spend the code; cooldown and hourly cap kept | brute force |

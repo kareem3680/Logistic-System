@@ -109,7 +109,7 @@ describe('Notifications contract and isolation (e2e)', () => {
       toUser: [betaDriver.id],
     }).expect(404);
     expect(foreign.body.message).toBe(
-      '🛑 One or more users not found or not in your company',
+      'One or more users not found or not in your company',
     );
   });
 

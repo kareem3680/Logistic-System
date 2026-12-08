@@ -124,7 +124,7 @@ describe('Identity tenant isolation (e2e)', () => {
   it('a super-admin without a company gets 403 on company-scoped lists (fails closed)', () =>
     t.http().get('/api/v1/adminDashboard').set(bearer(superToken)).expect(403, {
       status: 'fail',
-      message: '🛑 Company context is missing',
+      message: 'Company context is missing',
     }));
 
   it("deactivating a company locks out its users' existing tokens", async () => {

@@ -25,8 +25,8 @@ import type {
 import { toUserResponse } from './dto/user-response.dto.js';
 import { UsersRepository } from './repository/users.repository.js';
 
-const NOT_FOUND = '🛑 User not found for this company';
-const COMPANY_MISSING = '🛑 Company context is missing';
+const NOT_FOUND = 'User not found for this company';
+const COMPANY_MISSING = 'Company context is missing';
 
 @Injectable()
 export class UsersService {
@@ -53,14 +53,14 @@ export class UsersService {
       ...fields
     } = body;
     if (role === 'super-admin')
-      throw new ForbiddenException('🚫 You cannot assign super-admin role');
+      throw new ForbiddenException('You cannot assign super-admin role');
 
     let companyId: string;
     if (actor.role === 'super-admin') {
       if (!requestedCompany)
         throw new BadRequestException('Company ID is required for super-admin');
       if (!(await this.companies.existsActive(requestedCompany))) {
-        throw new NotFoundException('🛑 Company not found or inactive');
+        throw new NotFoundException('Company not found or inactive');
       }
       companyId = requestedCompany;
     } else {
@@ -69,7 +69,7 @@ export class UsersService {
     }
 
     if (await this.users.emailTaken(fields.email))
-      throw new ConflictException('🛑 Email already in use');
+      throw new ConflictException('Email already in use');
 
     const user = await this.users.create({
       ...fields,
@@ -104,12 +104,12 @@ export class UsersService {
 
   async findOne(actor: AuthUser, id: string) {
     const user = await this.users.findInCompany(id, this.companyOf(actor));
-    if (!user) throw new NotFoundException('🛑 No document found');
+    if (!user) throw new NotFoundException('No document found');
     return toUserResponse(user);
   }
 
   async updateRole(actor: AuthUser, id: string, body: UpdateUserRoleDto) {
-    if (!body.role) throw new BadRequestException('🛑 Role is required');
+    if (!body.role) throw new BadRequestException('Role is required');
     const user = await this.users.updateRole(id, this.companyOf(actor), {
       role: body.role,
       ...(body.position !== undefined ? { position: body.position } : {}),
@@ -138,21 +138,19 @@ export class UsersService {
 
   async me(userId: string) {
     const user = await this.users.findById(userId);
-    if (!user)
-      throw new NotFoundException(`🛑 No user found with ID: ${userId}`);
+    if (!user) throw new NotFoundException(`No user found with ID: ${userId}`);
     return toUserResponse(user);
   }
 
   async updateMe(userId: string, body: UpdateMyDataDto) {
     if (body.email && (await this.users.emailTaken(body.email, userId))) {
-      throw new BadRequestException('🛑 This email is already in use.');
+      throw new BadRequestException('This email is already in use.');
     }
     const changes = Object.fromEntries(
       Object.entries(body).filter(([, value]) => value !== undefined),
     );
     const user = await this.users.updateProfile(userId, changes);
-    if (!user)
-      throw new NotFoundException(`🛑 No user found with ID: ${userId}`);
+    if (!user) throw new NotFoundException(`No user found with ID: ${userId}`);
     return toUserResponse(user);
   }
 }

@@ -10,7 +10,7 @@ describe('App (e2e)', () => {
 
   it('GET / answers the welcome message, outside /api/v1', () =>
     t.http().get('/').expect(200, {
-      message: 'Welcome to Styles Dispatch Management Back-End API 🚀',
+      message: 'Welcome to Styles Dispatch Management Back-End API',
     }));
 
   it('GET /health and /ready report the service and MongoDB up', async () => {
@@ -21,6 +21,6 @@ describe('App (e2e)', () => {
   it('an unknown route answers the legacy 404 body', () =>
     t.http().get('/api/v1/nope').expect(404, {
       status: 'fail',
-      message: '🛑 Can not find this route: /api/v1/nope',
+      message: 'Can not find this route: /api/v1/nope',
     }));
 });
