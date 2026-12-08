@@ -170,3 +170,15 @@ repositories are covered by the e2e and integration suites, not by unit tests):
 - Postman: the 5 chat requests now use `:conversationId` and `{{chatUserId}}` instead of fixed ids.
 - Not verified: delivery across several instances (no Redis adapter, as before) and with the real mobile and dashboard
   clients.
+
+## Scheduled jobs and notification retention (2026-12-08)
+
+- Legacy `utils/cronJob.js` had three jobs: the 10:00 maintenance and time-off reminders (ported with their modules)
+  and the Monday 16:00 log-file cleanup (dropped: logs go to stdout). New: the nightly notification retention purge
+  (`audit-status.md` §4), enabled with the 90-day period you confirmed.
+- All jobs use `@nestjs/schedule` `@Cron` with `@nestjs/locks` `@OnOneInstance` (Redis lock) and
+  `@WithoutOverlapping`, so a deployment with several instances runs each job once.
+- Automated: unit spec for the batch loop and the period; `test/integration/notification-retention.e2e-spec.ts` (oldest
+  first, one batch per call, nothing at or after the cutoff, index present); in
+  `test/contract/notifications.e2e-spec.ts` the cron entry point runs through its lock against 2 old notifications of
+  two companies and 1 recent one, and the scheduler is checked to hold exactly the three jobs at their times.

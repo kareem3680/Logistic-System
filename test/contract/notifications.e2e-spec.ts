@@ -1,9 +1,12 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { SchedulerRegistry } from '@nestjs/schedule';
+import { Types } from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   NOTIFICATION_CREATED,
   type NotificationCreatedEvent,
 } from '../../src/modules/communication/notifications/notification.events.js';
+import { NotificationRetentionService } from '../../src/modules/communication/notifications/notification-retention.service.js';
 import { createMember } from '../support/fixtures.js';
 import {
   bearer,
@@ -216,5 +219,53 @@ describe('Notifications contract and isolation (e2e)', () => {
       .set(bearer(superToken))
       .expect(403);
     await t.http().get('/api/v1/notifications').expect(401);
+  });
+
+  it('the nightly retention job deletes notifications older than 90 days, in every company', async () => {
+    const collection = t.connection.collection('notifications');
+    const old = new Date(Date.now() - 91 * 24 * 60 * 60 * 1000);
+    const recent = new Date(Date.now() - 89 * 24 * 60 * 60 * 1000);
+    const base = { title: 'T', message: 'M', toRole: [], toUser: [] };
+    await collection.insertMany([
+      {
+        ...base,
+        companyId: new Types.ObjectId(alpha.companyId),
+        createdAt: old,
+        updatedAt: old,
+      },
+      {
+        ...base,
+        companyId: new Types.ObjectId(beta.companyId),
+        createdAt: old,
+        updatedAt: old,
+      },
+      {
+        ...base,
+        companyId: new Types.ObjectId(alpha.companyId),
+        createdAt: recent,
+        updatedAt: recent,
+      },
+    ]);
+    const before = await collection.countDocuments();
+    // The cron entry point itself, through its single-instance lock.
+    expect(await t.app.get(NotificationRetentionService).purge()).toBe(2);
+    expect(await collection.countDocuments()).toBe(before - 2);
+    expect(
+      await collection.countDocuments({ createdAt: { $lt: recent } }),
+    ).toBe(0);
+    expect(await collection.countDocuments({ createdAt: recent })).toBe(1);
+  });
+
+  it('registers every scheduled job of the app with its legacy time', () => {
+    const jobs = t.app.get(SchedulerRegistry).getCronJobs();
+    expect(
+      Object.fromEntries(
+        [...jobs].map(([name, job]) => [name, job.cronTime.source]),
+      ),
+    ).toEqual({
+      'maintenance-reminders': '0 10 * * *',
+      'time-off-reminders': '0 10 * * *',
+      'notification-retention': '0 3 * * *',
+    });
   });
 });

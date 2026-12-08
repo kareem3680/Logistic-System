@@ -121,4 +121,23 @@ export class NotificationsRepository {
     );
     return result.modifiedCount;
   }
+
+  /**
+   * Retention: deletes up to `limit` notifications created before `cutoff`, in every company, oldest first. Returns
+   * how many were deleted; fewer than `limit` means none are left.
+   */
+  async deleteCreatedBefore(cutoff: Date, limit: number): Promise<number> {
+    const batch = await this.notifications
+      .find({ createdAt: { $lt: cutoff } })
+      .sort({ createdAt: 1 })
+      .limit(limit)
+      .select('_id')
+      .lean<{ _id: Types.ObjectId }[]>();
+    if (!batch.length) return 0;
+    const result = await this.notifications.deleteMany({
+      _id: { $in: batch.map((n) => n._id) },
+      createdAt: { $lt: cutoff },
+    });
+    return result.deletedCount;
+  }
 }

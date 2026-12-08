@@ -134,7 +134,8 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 | Notification responses after create/mark | `from` and `toUser` came out as the string "undefined" (unpopulated) | populated names, as the list returns them | bug |
 | Push to a user both addressed and in an addressed role | sent twice | once per token | duplicates |
 | FCM failures | every failed token was removed, transient errors included | only tokens FCM reports as unregistered or invalid are removed | an FCM outage wiped every token |
-| Notifications | added index `{ companyId, createdAt }` | | retention job and lists |
+| Notifications | added indexes `{ companyId, createdAt }` (lists) and `{ createdAt: 1 }` (retention purge) | | retention job and lists |
+| Notification retention | notifications were kept forever | deleted after `NOTIFICATION_RETENTION_DAYS` (90), nightly at 03:00 | decided 2026-12-07/08 (audit item 4) |
 | Drivers, users, customers, trucks, loads | added indexes `{ companyId, createdAt: -1 }` on each; drivers `{ user, companyId }`; users `{ companyId, role }` (additive, built by Mongoose at startup; nothing dropped) | | query-plan audit 2026-12-08: company lists, driver-of-user and notification recipients were collection scans; the reversed loads index `{ createdAt, companyId }` is kept until it is reviewed with backlog task 2 |
 | `userOnline` / `userOffline` | broadcast to every connected socket, all companies included | sent to the user's company room (`company_<companyId>`) only | cross-company leak |
 | `typing` / `stopTyping` | relayed to any `conversation_<id>` room the sender named, member or not | relayed only from a socket that joined the room (which only a member can) | cross-conversation leak |

@@ -176,7 +176,7 @@ maintenances and summaries) is reproduced in each NestJS repository with the sam
 | Google Drive (driver and load PDFs) | `utils/googleDrive.js` (googleapis) | `GoogleDriveService` in `shared/storage` (googleapis ^164, the legacy major) | ported (drivers, loads) |
 | Firebase Cloud Messaging | `utils/firebase.js`, `utils/fcm.js` | `PushService` in `shared/push` (firebase-admin ^13, the legacy major; `sendEach` in batches of 500) | ported; disabled with a warning when `FIREBASE_*` is unset |
 | Socket.IO | `io/` | `@nestjs/websockets` + `@nestjs/platform-socket.io` (`SocketIoAdapter`) | ported |
-| Scheduled jobs | `utils/cronJob.js` (node-cron): log cleanup Mondays 16:00; maintenance and time-off reminders daily 10:00 | `@nestjs/schedule` + `@OnOneInstance` | time-off reminder (`driver-portal/time-off/time-off-reminders.service.ts`) and maintenance check (`fleet/maintenance/maintenance-reminders.service.ts`) ported; log cleanup dropped (logs go to stdout) |
+| Scheduled jobs | `utils/cronJob.js` (node-cron): log cleanup Mondays 16:00; maintenance and time-off reminders daily 10:00 | `@nestjs/schedule` + `@OnOneInstance` | time-off reminder (`driver-portal/time-off/time-off-reminders.service.ts`) and maintenance check (`fleet/maintenance/maintenance-reminders.service.ts`) ported; log cleanup dropped (logs go to stdout); new: notification retention, 03:00 (`communication/notifications/notification-retention.service.ts`) |
 | Backups | `scripts/backupToDrive.js` (manual) | not ported (operational script, out of the API) | see equivalence |
 | One-off data migration | `scripts/addCompanyId.js` | not ported (already applied) | — |
 

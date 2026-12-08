@@ -9,7 +9,7 @@ scheduling are not ported yet; each item is re-checked when they are.
 | 1 | OWASP per module | Done for ported modules; 1 finding fixed |
 | 2 | DB audit (N+1, indexes, query plans) | Done; missing indexes added |
 | 3 | Idempotency keys | Not implemented; natural keys cover most creates; plan below |
-| 4 | 90-day notification retention | Planned with the scheduling task; design below |
+| 4 | 90-day notification retention | Done 2026-12-08: enabled (period confirmed by you), nightly at 03:00 on one instance |
 | 5 | Dependency comparison | Done; no upgrade applied |
 | 6 | Health checks | Done (liveness and readiness split) |
 | 7 | Graceful shutdown | Done for what exists; workers and queues not applicable yet |
@@ -56,7 +56,7 @@ Open: A06 (vulnerable components) is item 5. The 13 moderate advisories are in `
   `drivers.email`, `drivers.licenseNumber`, `customers.email`) and the reversed loads index `{ createdAt, companyId }`.
 - Load lists still issue one `countDocuments` per status (5 counts per request), as the legacy app did; it could be
   one `$group` aggregation if it shows up as slow.
-- The retention delete (item 4) is still a collection scan; its index comes with the job.
+- The retention delete (item 4) uses the new `{ createdAt: 1 }` index.
 
 ## 3. Idempotency
 
@@ -77,7 +77,13 @@ Brief scope: notifications only. Design for the scheduling task: a daily `@Cron`
 of 1,000 `_id`s per `deleteMany`, logging the count. It needs an index on `{ createdAt: 1 }` (today a collection
 scan). A TTL index was considered and not chosen: it cannot be paused, and changing the period means rebuilding the
 index. The period is a config value (`NOTIFICATION_RETENTION_DAYS`, default 90). Deleting real data is irreversible,
-so the job ships disabled until you confirm the period for production.
+so the job was to ship disabled until the period was confirmed for production.
+
+Done (2026-12-08): you confirmed 90 days, so the job ships enabled. `NotificationRetentionService`
+(`communication/notifications`) runs `@Cron('0 3 * * *')` + `@OnOneInstance` + `@WithoutOverlapping`; each batch
+reads the 1,000 oldest `_id`s created before the cutoff and deletes them (`createdAt` checked again in the delete),
+until a short batch; it logs the total. It purges every company (retention is not per company). Change the period
+with `NOTIFICATION_RETENTION_DAYS`; there is no switch to turn it off other than a very large period.
 
 ## 5. Dependency comparison (2026-12-08, `npm outdated`)
 

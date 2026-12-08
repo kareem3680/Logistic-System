@@ -48,6 +48,8 @@ export const NotificationSchema = new Schema(
   { timestamps: true },
 );
 NotificationSchema.index({ companyId: 1, createdAt: -1 });
+// For the retention purge, which reads across companies by age.
+NotificationSchema.index({ createdAt: 1 });
 
 export type Notification = InferSchemaType<typeof NotificationSchema> & {
   _id: Types.ObjectId;
