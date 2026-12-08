@@ -1,8 +1,8 @@
-# Styles Dispatch Management - API Documentation
+# Logistics System - API Documentation
 
 ## Overview
 
-This API is designed for the **Styles Dispatch Management Platform**.  
+This API is designed for the **Logistics System Platform**.  
 It is built using a **modular monolith architecture** for managing drivers, trucks, loads, maintenance, and chat functionality.
 
 ---

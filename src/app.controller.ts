@@ -6,6 +6,6 @@ import { Public } from '@nestjs/authentication';
 export class AppController {
   @Get()
   welcome() {
-    return { message: 'Welcome to Styles Dispatch Management Back-End API' };
+    return { message: 'Welcome to Logistics System Back-End API' };
   }
 }

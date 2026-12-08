@@ -37,7 +37,7 @@ export const envSchema = z
     BREVO_API_KEY: z.string().optional(),
     SMTP_URL: z.string().optional(),
     MAIL_FROM: z.string().default('noreply@example.com'),
-    MAIL_BRAND_NAME: z.string().default('Styles Dispatch'),
+    MAIL_BRAND_NAME: z.string().default('Logistics System'),
     THROTTLE_TTL: z.coerce.number().int().positive().default(60_000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
     TRUST_PROXY: trustProxy,

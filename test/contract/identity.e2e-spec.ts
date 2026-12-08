@@ -172,7 +172,7 @@ describe('Identity contract (e2e)', () => {
       employeeId = res.body.data.id;
       t.mail.assertSent({
         to: 'emp1@alpha.test',
-        subject: 'Welcome to Styles Dispatch',
+        subject: 'Welcome to Logistics System',
       });
     });
 

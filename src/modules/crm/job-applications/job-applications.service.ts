@@ -22,7 +22,7 @@ export class JobApplicationsService {
     this.email.sendInBackground(
       application.email,
       `Application Received for ${application.jobTitle}`,
-      `Hello ${application.fullName},\n\nThank you for applying for the ${application.jobTitle} position at Styles Dispatch.\nWe’ve received your application and our team will review it soon.\n\nBest regards,\nStyles Dispatch HR Team`,
+      `Hello ${application.fullName},\n\nThank you for applying for the ${application.jobTitle} position at Logistics System.\nWe’ve received your application and our team will review it soon.\n\nBest regards,\nLogistics System HR Team`,
     );
     this.logger.log(`Job application ${String(application._id)} submitted`);
     return toJobApplicationResponse(application);

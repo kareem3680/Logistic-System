@@ -78,7 +78,7 @@ export class UsersService {
     });
     this.email.sendInBackground(
       user.email,
-      'Welcome to Styles Dispatch',
+      'Welcome to Logistics System',
       'Your account has been successfully created!\nThank you for joining us.',
     );
     await this.cache.invalidate(PLATFORM_SCOPE, CACHE.companies);

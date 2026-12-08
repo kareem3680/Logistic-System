@@ -85,6 +85,7 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 
 | Change | Before | After | Reason |
 | --- | --- | --- | --- |
+| Product name | "Styles Dispatch Management" / "Styles Dispatch" in the welcome route, email subjects and bodies, the default mail sender name, the README, the Postman collection and the package name | "Logistics System" (`logistics-system-back-end`) | renamed by the project owner (2026-12-08). A deployment that sets `EMAIL_BRAND_NAME` explicitly keeps its own sender name. |
 | Response and error messages | many began with an emoji (a stop sign, a no-entry sign or a rocket before the text) | the same text without the emoji (`Driver not found`) | requested by the project owner (2026-12-08); clients matching messages by exact text must drop the emoji |
 | `POST /auth/signUp` | created a user from the raw body (any role, any company) | 403 | privilege escalation |
 | `POST /forgetPassword/verifyResetCode` | `{ resetCode }` | `{ email, resetCode }` | the code was matched against every account |

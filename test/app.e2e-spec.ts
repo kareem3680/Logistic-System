@@ -10,7 +10,7 @@ describe('App (e2e)', () => {
 
   it('GET / answers the welcome message, outside /api/v1', () =>
     t.http().get('/').expect(200, {
-      message: 'Welcome to Styles Dispatch Management Back-End API',
+      message: 'Welcome to Logistics System Back-End API',
     }));
 
   it('GET /health and /ready report the service and MongoDB up', async () => {

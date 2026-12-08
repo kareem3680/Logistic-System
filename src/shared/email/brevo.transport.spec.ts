@@ -8,7 +8,7 @@ async function mailer(): Promise<Mailer> {
     imports: [
       MailModule.forRoot({
         transport: new BrevoMailTransport('key-123'),
-        from: { name: 'Styles Dispatch', address: 'noreply@styles.test' },
+        from: { name: 'Logistics System', address: 'noreply@styles.test' },
         retry: false,
       }),
     ],
@@ -40,7 +40,7 @@ describe('BrevoMailTransport', () => {
     expect(url).toBe('https://api.brevo.com/v3/smtp/email');
     expect(init.headers).toMatchObject({ 'api-key': 'key-123' });
     expect(JSON.parse(init.body as string)).toEqual({
-      sender: { email: 'noreply@styles.test', name: 'Styles Dispatch' },
+      sender: { email: 'noreply@styles.test', name: 'Logistics System' },
       to: [{ email: 'driver@styles.test' }],
       subject: 'Welcome',
       htmlContent: '<p>Hi</p>',
