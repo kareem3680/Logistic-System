@@ -65,3 +65,39 @@ There is no runtime switch between the two stacks: the legacy app can't run from
 - Automated: `test/contract/dispatch.e2e-spec.ts` (contract, rollback, cross-company reads/writes/references,
   comment ownership, summaries with company-scoped settings) and `summary.calculations.spec.ts`; 85 e2e and
   13 unit tests green on 2026-12-07.
+
+## Unit and integration tests for the ported modules (2026-12-08)
+
+- Unit (`npm test`, `src/**/*.spec.ts`): one spec per ported service, with repositories, cache and tenant as
+  doubles (`test/support/unit.ts`); `firebase-admin` and `googleapis` mocked in the push and Drive specs. 150 tests.
+- Integration (`npm run test:e2e`, `test/integration/*.e2e-spec.ts`): the repositories on the disposable MongoDB
+  replica set without HTTP (`test/support/repositories.ts`): company scoping of reads, writes and deletes,
+  atomic driver and truck claims, transaction rollback, comments, delivered-load periods, settings, per-reader
+  notification state, recipients; `CacheService` on the disposable Redis (keys never shared between companies,
+  invalidation per company). 22 tests; the full e2e run is 107 tests.
+- The global `loads.loadId` index is pinned by a test (a second company's same `loadId` is refused): it flips with
+  backlog task 2.
+- Coverage (`npm run test:cov`, V8, `src/**/*.ts` without `src/legacy`, specs and `main.ts`): unit 56.8 %
+  statements / 48.1 % branches; e2e + integration 82.8 % / 59.9 %.
+
+Unit coverage per ported module (statements / branches / lines, all files of the module: controllers, DTOs and
+repositories are covered by the e2e and integration suites, not by unit tests):
+
+| Module | Stmts | Branch | Lines | Service file stmts |
+| --- | --- | --- | --- | --- |
+| fleet/trucks | 69.6 | 60.6 | 69.7 | 97.9 |
+| fleet/drivers | 68.5 | 68.6 | 68.0 | 92.5 |
+| crm/customers | 67.0 | 72.2 | 68.2 | 90.2 |
+| crm/job-applications | 73.1 | 44.4 | 72.5 | 100 |
+| workspace/palettes | 61.0 | 55.6 | 61.8 | 82.6 |
+| communication/notifications | 63.3 | 58.5 | 66.3 | 91.8 |
+| dispatch/loads | 72.9 | 56.2 | 74.6 | 90.5 |
+| dispatch/comments | 75.7 | 64.7 | 78.1 | 88.8 |
+| dispatch/settings | 60.0 | 50.0 | 59.6 | 88.5 |
+| dispatch/summary | 91.5 | 81.4 | 90.9 | 100 |
+| identity/companies | 63.2 | 72.2 | 64.4 | 78.6 |
+| identity/users | 48.6 | 57.7 | 49.6 | 89.1 |
+| identity/password | 70.2 | 80.4 | 71.3 | 96.7 |
+| identity/auth | 23.7 | 16.7 | 24.0 | 100 (auth), token service covered by its spec |
+| shared/push | 94.3 | 90.9 | 93.8 | 100 |
+| shared/storage | 95.2 | 82.4 | 96.3 | 98.3 |
