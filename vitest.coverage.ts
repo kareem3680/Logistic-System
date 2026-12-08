@@ -22,6 +22,8 @@ export const PORTED_MODULES = [
   'crm/job-applications',
   'workspace/palettes',
   'communication/notifications',
+  'communication/chat',
+  'communication/realtime',
   'dispatch/comments',
   'dispatch/loads',
   'dispatch/settings',

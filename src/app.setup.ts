@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import helmet from 'helmet';
 import { allowedOrigins, type Env } from './config/env.js';
+import { SocketIoAdapter } from './modules/communication/realtime/socket-io.adapter.js';
 
 /** HTTP setup shared by `main.ts` and the e2e tests, so both serve the same routes the same way. */
 export function configureApp(app: NestExpressApplication): void {
@@ -14,10 +15,11 @@ export function configureApp(app: NestExpressApplication): void {
   app.useBodyParser('urlencoded', { limit: '350kb', extended: false });
   app.use(helmet());
   app.use(compression());
-  app.enableCors({
-    origin: allowedOrigins(config.get('ALLOWED_ORIGINS', { infer: true })),
-    credentials: true,
-  });
+  const origins = allowedOrigins(
+    config.get('ALLOWED_ORIGINS', { infer: true }),
+  );
+  app.enableCors({ origin: origins, credentials: true });
+  app.useWebSocketAdapter(new SocketIoAdapter(app, origins));
   app.setGlobalPrefix('api/v1', {
     exclude: [
       { path: '/', method: RequestMethod.GET },

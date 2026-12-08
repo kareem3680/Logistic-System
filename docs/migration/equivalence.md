@@ -136,6 +136,18 @@ Each is a deliberate change from the legacy behaviour; clients may notice them.
 | FCM failures | every failed token was removed, transient errors included | only tokens FCM reports as unregistered or invalid are removed | an FCM outage wiped every token |
 | Notifications | added index `{ companyId, createdAt }` | | retention job and lists |
 | Drivers, users, customers, trucks, loads | added indexes `{ companyId, createdAt: -1 }` on each; drivers `{ user, companyId }`; users `{ companyId, role }` (additive, built by Mongoose at startup; nothing dropped) | | query-plan audit 2026-12-08: company lists, driver-of-user and notification recipients were collection scans; the reversed loads index `{ createdAt, companyId }` is kept until it is reviewed with backlog task 2 |
+| `userOnline` / `userOffline` | broadcast to every connected socket, all companies included | sent to the user's company room (`company_<companyId>`) only | cross-company leak |
+| `typing` / `stopTyping` | relayed to any `conversation_<id>` room the sender named, member or not | relayed only from a socket that joined the room (which only a member can) | cross-conversation leak |
+| Socket `markSeen` / `PUT /chat/messages/seen/:id` with `messageId` | the message was looked up in the whole company, so an id from another conversation limited this one | looked up in this conversation only; an unknown id marks all, as before | wrong scope |
+| Presence records | upserted without `companyId` (the schema requires it) | written with the user's company; read within it | invalid records, unscoped reads |
+| Socket after revocation | kept its user until it disconnected | every message goes through the global authentication and authorization guards; a listening socket is re-checked every 60 s; on 401 the server sends `socketError` and closes it (an expired access token closes it too) | deactivated users kept receiving |
+| Socket handshake of a super-admin | accepted, then closed without a reason | refused with `Authentication failed` | |
+| Messages sent with `POST /chat/messages/:id` | stored only: no `newMessage` to sockets, no notification for offline members | delivered like socket messages (event `chat.message.created`) | REST and socket senders behaved differently |
+| Message sequence numbers | taken from the conversation after a membership read (a per-process queue serialized each conversation) | taken in the same atomic write that checks membership; no queue | race across instances |
+| Socket error acks | `markSeen` validation and membership failures sent no ack | they ack `{ success: false, error }` as `sendMessage` does | clients waited for a timeout |
+| Socket rate limits | per-socket message limiter only | same limiter; the HTTP throttler (`HttpThrottlerGuard`) is not applied to socket messages | the global guard failed socket messages |
+| Message responses | `sender` was `{ id }` (unpopulated) | `{ id, name }` | |
+| `POST /chat/messages/:id` text | no length check (a long text failed in Mongoose with 400) | 400 `Message too long (max 10,000 characters)` | |
 
 ## Known limitations kept from the legacy schema
 
@@ -151,6 +163,9 @@ Not changed during the port, to avoid a live index migration (decision, 2026-12-
 - Truck summaries filter loads by `createdAt` between `new Date(from)` and `new Date(to)` (midnight, so the `to` day
   is excluded when only a date is given); the driver summary uses `deliveredAt` over whole UTC days. Kept as the
   legacy reports computed them.
+- Socket.IO runs without a Redis adapter, as before: emits and the online check reach the sockets of the same
+  instance only. Several instances need `@socket.io/redis-adapter` (a new dependency, not added) and sticky sessions.
+- `GET /chat/messages/:id` returns the whole conversation, unpaginated, as the legacy route did.
 - Activating a palette switches the others off in a separate write (as the legacy code did); two concurrent
   activations in one company can leave two active palettes. MongoDB transactions would need a replica set in
   every environment.

@@ -141,3 +141,32 @@ repositories are covered by the e2e and integration suites, not by unit tests):
   `test/integration/maintenance.e2e-spec.ts` (5: version check, bookkeeping leaves the version, cross-company scan,
   service center scoping), unit specs for both services and the check (20).
   Postman: `Service Centers` folder added (6 requests, `:id` path variables); the 5 maintenance requests match.
+
+## Communication: chat and the realtime gateway (2026-12-08)
+
+- Routes: the 5 chat rows in `inventory.md` (`communication/chat`), and the Socket.IO server
+  (`communication/realtime/realtime.gateway.ts`) with the legacy events, rooms, acks and error messages. The adapter
+  (`SocketIoAdapter`, set in `configureApp`) keeps the legacy CORS origins, ping timings and connection state recovery
+  (with the authentication middleware re-run).
+- Authentication: the handshake needs a valid token of a company user; then every socket message goes through the
+  global `@nestjs/authentication` and `@nestjs/authorization` guards (`@Can(RolesPolicy, 'staffOrDriver')` on the
+  gateway), so the user is loaded again for each message. `SocketErrorFilter` answers failures as `socketError` and
+  closes the socket on 401; `reauthenticateAll()` re-checks listening sockets every 60 s.
+- Delivery: `chat.message.created` (raised by `ChatService.send`, REST or socket) sends `newMessage` to each member's
+  `user_<id>` room and notifies members with no socket on this instance; `notification.created` sends
+  `newNotification` to each recipient's `user_<id>` room. Both events are in-process (not durable).
+- Changes from the legacy behaviour: `equivalence.md` §Behaviour changes (presence and typing isolation, seen scope,
+  presence `companyId`, revocation, REST delivery).
+- Automated: `test/contract/chat.e2e-spec.ts` (13, a real Socket.IO client against the app on a free port: handshake
+  refusals, presence to the company only, strangers and other companies kept out, delivery and acks, rate limit,
+  offline notification, typing and seen inside a joined room, notification delivery, revocation),
+  `test/integration/chat.e2e-spec.ts` (3: 20 concurrent sends numbered 1..20, seen scope, presence scope), unit specs
+  for the service and the socket state (19). A mutation check (typing allowed outside the room) failed the e2e test as
+  expected.
+- Global throttler: `ThrottlerGuard` as `APP_GUARD` also ran on socket messages and failed those without a payload
+  (it reads the payload as the HTTP response); found by `test/contract/realtime-throttle.e2e-spec.ts`, which runs a
+  socket with the throttler on. `HttpThrottlerGuard` (`shared/rate-limit`) skips non-HTTP contexts, as the throttler
+  README prescribes for WebSockets; socket messages keep the gateway's own limiter.
+- Postman: the 5 chat requests now use `:conversationId` and `{{chatUserId}}` instead of fixed ids.
+- Not verified: delivery across several instances (no Redis adapter, as before) and with the real mobile and dashboard
+  clients.

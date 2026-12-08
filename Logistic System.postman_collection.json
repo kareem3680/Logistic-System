@@ -673,7 +673,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"userId\": \"691cd25c892a726616f52f1d\"\n}"
+							"raw": "{\n    \"userId\": \"{{chatUserId}}\"\n}"
 						},
 						"url": {
 							"raw": "{{MainHost}}/api/v1/chat/conversations/start",
@@ -746,7 +746,7 @@
 							"raw": "{\n    \"text\": \"Hello from Postman!\"\n}"
 						},
 						"url": {
-							"raw": "{{MainHost}}/api/v1/chat/messages/692dbe84052701023aa03c5e",
+							"raw": "{{MainHost}}/api/v1/chat/messages/:conversationId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -755,7 +755,14 @@
 								"v1",
 								"chat",
 								"messages",
-								"692dbe84052701023aa03c5e"
+								":conversationId"
+							],
+							"variable": [
+								{
+									"key": "conversationId",
+									"value": "",
+									"description": "Conversation id (from CreateOrGetConversation)"
+								}
 							]
 						}
 					},
@@ -777,7 +784,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/chat/messages/692dbe84052701023aa03c5e",
+							"raw": "{{MainHost}}/api/v1/chat/messages/:conversationId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -786,7 +793,14 @@
 								"v1",
 								"chat",
 								"messages",
-								"692dbe84052701023aa03c5e"
+								":conversationId"
+							],
+							"variable": [
+								{
+									"key": "conversationId",
+									"value": "",
+									"description": "Conversation id (from CreateOrGetConversation)"
+								}
 							]
 						}
 					},
@@ -806,9 +820,15 @@
 							]
 						},
 						"method": "PUT",
-						"header": [],
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
 						"url": {
-							"raw": "{{MainHost}}/api/v1/chat/messages/seen/692dc77a1f8744e2331ff717",
+							"raw": "{{MainHost}}/api/v1/chat/messages/seen/:conversationId",
 							"host": [
 								"{{MainHost}}"
 							],
@@ -818,9 +838,21 @@
 								"chat",
 								"messages",
 								"seen",
-								"692dc77a1f8744e2331ff717"
+								":conversationId"
+							],
+							"variable": [
+								{
+									"key": "conversationId",
+									"value": "",
+									"description": "Conversation id (from CreateOrGetConversation)"
+								}
 							]
-						}
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"description": "Marks the other members' unseen messages as seen. The body is optional; send `{ \"messageId\": \"...\" }` to stop at that message of this conversation."
 					},
 					"response": []
 				}

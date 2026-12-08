@@ -110,8 +110,9 @@ not throttled, outside `/api/v1`, and ignored by Observe tracing.
 `app.enableShutdownHooks()` in `main.ts`. On SIGTERM: Nest closes the HTTP server, Mongoose closes its connection,
 `RedisService` quits (or destroys) the client, and `PushService` deletes the Firebase app. Keep-alive 65 s and headers
 66 s timeouts for load balancers. Telemetry: Observe flushes its buffer in its own worker at shutdown; this is
-unverified while the app is not linked. There are no queue workers (no BullMQ) and no scheduled jobs yet; the
-scheduler and the Socket.IO gateway get shutdown handling when they are ported.
+unverified while the app is not linked. There are no queue workers (no BullMQ). The Socket.IO gateway
+(`OnApplicationShutdown`) stops its re-check timer and typing timers and records its users offline; Nest closes the
+Socket.IO server with the HTTP server.
 
 ## 8. Soft delete per entity
 

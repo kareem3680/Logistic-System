@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import type { AuthUser } from '../../common/interfaces/user.interface.js';
 import type { Env } from '../../config/env.js';
+import { HttpThrottlerGuard } from './http-throttler.guard.js';
 
 /** Imported after AuthenticationModule: global guards run in module order, so signed-in callers are counted per user. */
 @Module({
@@ -22,6 +23,6 @@ import type { Env } from '../../config/env.js';
       }),
     }),
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: HttpThrottlerGuard }],
 })
 export class RateLimitModule {}

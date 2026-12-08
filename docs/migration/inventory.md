@@ -113,14 +113,14 @@ Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet p
 | --- | --- | --- | --- | --- |
 | GET | /notifications | any signed-in company user | `communication/notifications` | ported |
 | POST | /notifications | admin | `communication/notifications` | ported |
-| POST | /notifications/send | admin | `communication/notifications` | ported (socket delivery waits for the gateway: event `notification.created`) |
+| POST | /notifications/send | admin | `communication/notifications` | ported (socket delivery by `RealtimeGateway` on `notification.created`) |
 | PATCH | /notifications/mark/:id | any signed-in company user | `communication/notifications` | ported |
 | PATCH | /notifications/mark-all | any signed-in company user | `communication/notifications` | ported |
-| POST | /chat/conversations/start | any signed-in company user | `communication/chat` | planned |
-| GET | /chat/conversations | any signed-in company user | `communication/chat` | planned |
-| POST | /chat/messages/:id | any signed-in company user | `communication/chat` | planned |
-| GET | /chat/messages/:id | any signed-in company user | `communication/chat` | planned |
-| PUT | /chat/messages/seen/:id | any signed-in company user | `communication/chat` | planned |
+| POST | /chat/conversations/start | any signed-in company user | `communication/chat` | ported |
+| GET | /chat/conversations | any signed-in company user | `communication/chat` | ported |
+| POST | /chat/messages/:id | any signed-in company user | `communication/chat` | ported |
+| GET | /chat/messages/:id | any signed-in company user | `communication/chat` | ported |
+| PUT | /chat/messages/seen/:id | any signed-in company user | `communication/chat` | ported |
 
 ### Outside `/api/v1`
 
@@ -129,13 +129,15 @@ Status: **ported** = NestJS route live and smoke-tested; **planned** = not yet p
 | GET | / | welcome message | `AppController` | ported |
 | GET | /health, /ready | — (new) | `HealthController` (Terminus) | new |
 
-## Socket.IO (`src/legacy/io` → `src/modules/communication`, planned)
+## Socket.IO (`src/legacy/io` → `src/modules/communication/realtime`, ported)
 
-Rooms: `user_<id>`, `role_<role>`, `conversation_<id>`. Client → server: `joinConversation`,
+Rooms: `user_<id>`, `role_<role>_<companyId>`, `company_<companyId>` (new: presence), `conversation_<id>`. Client → server: `joinConversation`,
 `leaveConversation`, `typing`, `stopTyping`, `ping`. Server → client: `conversationJoined`,
 `conversationLeft`, `newMessage`, `typing`, `stopTyping`, `seenUpdate`, `seenAcknowledged`, `userOnline`,
 `userOffline`, `presenceList`, `socketError`, `pong`, and `newNotification` to `user_<id>`. The handshake carries
-the JWT in `auth.token`. `src/legacy/config/socket.js` is an older, unused copy of the server.
+the JWT in `auth.token` (or the `Authorization` header). `src/legacy/config/socket.js` is an older, unused copy of the
+server. Socket events are not in the Postman collection (a v2.1 collection cannot hold them); this list and
+`test/contract/chat.e2e-spec.ts` are their reference.
 
 ## Models (`src/legacy/modules/*/models` → `src/modules/<domain>/entities/*.schema.ts`)
 
@@ -173,7 +175,7 @@ maintenances and summaries) is reproduced in each NestJS repository with the sam
 | Email (Brevo HTTP API) | `utils/sendEmail.js` (axios) | `@nestjs/mail` with `BrevoMailTransport` (`shared/email`) | ported |
 | Google Drive (driver and load PDFs) | `utils/googleDrive.js` (googleapis) | `GoogleDriveService` in `shared/storage` (googleapis ^164, the legacy major) | ported (drivers, loads) |
 | Firebase Cloud Messaging | `utils/firebase.js`, `utils/fcm.js` | `PushService` in `shared/push` (firebase-admin ^13, the legacy major; `sendEach` in batches of 500) | ported; disabled with a warning when `FIREBASE_*` is unset |
-| Socket.IO | `io/` | `@nestjs/websockets` + `@nestjs/platform-socket.io` | planned |
+| Socket.IO | `io/` | `@nestjs/websockets` + `@nestjs/platform-socket.io` (`SocketIoAdapter`) | ported |
 | Scheduled jobs | `utils/cronJob.js` (node-cron): log cleanup Mondays 16:00; maintenance and time-off reminders daily 10:00 | `@nestjs/schedule` + `@OnOneInstance` | time-off reminder (`driver-portal/time-off/time-off-reminders.service.ts`) and maintenance check (`fleet/maintenance/maintenance-reminders.service.ts`) ported; log cleanup dropped (logs go to stdout) |
 | Backups | `scripts/backupToDrive.js` (manual) | not ported (operational script, out of the API) | see equivalence |
 | One-off data migration | `scripts/addCompanyId.js` | not ported (already applied) | — |
@@ -192,4 +194,4 @@ maintenances and summaries) is reproduced in each NestJS repository with the sam
 | MAIN_HOST_DEV, MAIN_HOST_PROD, LOCAL_HOST | ALLOWED_ORIGINS | legacy names still accepted |
 | GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, GOOGLE_REFRESH_TOKEN, GOOGLE_DRIVE_FOLDER_ID | same | |
 | FIREBASE_* (service-account fields) | FIREBASE_PROJECT_ID, FIREBASE_PRIVATE_KEY, FIREBASE_CLIENT_EMAIL | the three fields the Admin SDK needs |
-| — | THROTTLE_TTL, THROTTLE_LIMIT, TRUST_PROXY, CACHE_TTL, MAIL_TRANSPORT, SMTP_URL, SOCKET_RATE_LIMIT_*, NOTIFICATION_RETENTION_DAYS, SUPER_ADMIN_* | new |
+| — | THROTTLE_TTL, THROTTLE_LIMIT, TRUST_PROXY, CACHE_TTL, MAIL_TRANSPORT, SMTP_URL, SOCKET_RATE_LIMIT_WINDOW_MS, SOCKET_RATE_LIMIT_MAX_COUNT (the `SOCKET_RATE_LIMITER_CLEANUP_MS`/`_TTL_MS` pair was dropped: the limiter state is per socket and cleared on disconnect), NOTIFICATION_RETENTION_DAYS, SUPER_ADMIN_* | new |

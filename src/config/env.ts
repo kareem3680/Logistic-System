@@ -51,16 +51,6 @@ export const envSchema = z
       .positive()
       .default(60_000),
     SOCKET_RATE_LIMIT_MAX_COUNT: z.coerce.number().int().positive().default(20),
-    SOCKET_RATE_LIMITER_CLEANUP_MS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(300_000),
-    SOCKET_RATE_LIMITER_TTL_MS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(600_000),
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     GOOGLE_REDIRECT_URI: z.string().optional(),

@@ -33,3 +33,13 @@ the port (decision, 2026-12-07): the fixes are scheduled as separate post-migrat
   check). Neither is needed at run time; leave them unapproved unless a build needs them.
 - Audit scope: production dependencies only. A clean audit would not prove the dependencies are free of
   vulnerabilities; it only covers advisories npm knows.
+
+## Development dependencies (2026-12-08)
+
+- `socket.io-client` 4.8.4 (dev, for the Socket.IO e2e tests). Its `engine.io-client` 6.6.8, the latest, pins
+  `ws ~8.21.0`, which has GHSA-37g9-w4hg-h9qr (high: memory exhaustion through automatic pong replies, client side).
+  `package.json` `overrides` raise that one `ws` to `^8.23.1` (same major, the version the server's `socket.io`
+  already uses); the e2e suite passes with it. Remove the override once `engine.io-client` allows `ws` 8.23.
+- `npm audit` over all dependencies: 19 (3 low, 14 moderate, 2 high). The two high are dev tooling, not shipped:
+  `tmp` 0.0.33 and `undici` 6.20.1, both under `@nestjs/mau` (pulled in by `@nestjs/cli`). The production audit is
+  unchanged: 13 moderate.
